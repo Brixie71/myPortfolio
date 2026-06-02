@@ -1,6 +1,6 @@
 .hero-grid,
 .section-grid,
-.education-grid,
+.education-layout,
 .contact-layout {
   display: grid;
   gap: 2rem;
@@ -105,9 +105,35 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.education-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+.education-layout {
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.education-eyebrow {
+  margin-bottom: 0;
+}
+
+.education-title {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  font-size: clamp(2.35rem, 5vw, 4.25rem);
+  line-height: 0.98;
+}
+
+.education-card-track {
+  --education-track-gap: 5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5rem var(--education-track-gap);
+  align-items: stretch;
+  padding: 0.85rem 0 0.4rem;
+}
+
+.education-card {
+  flex: 1 1 18rem;
+  min-width: min(100%, 18rem);
 }
 
 .contact-grid {
@@ -125,13 +151,30 @@
 
 @media (max-width: 900px) {
   .hero-grid,
-  .summary-layout,
-  .education-grid {
+  .summary-layout {
     grid-template-columns: 1fr;
   }
 
   .hero-visual {
     max-width: 28rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .education-card-track {
+    --education-track-gap: 5rem;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: var(--education-track-gap);
+    overflow: visible;
+    padding-inline: 0;
+    padding-bottom: 0;
+  }
+
+  .education-card {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
   }
 }
 
@@ -150,5 +193,9 @@
 
   .button {
     width: 100%;
+  }
+
+  .education-title {
+    font-size: clamp(2rem, 10vw, 3rem);
   }
 }

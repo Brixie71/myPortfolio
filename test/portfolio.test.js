@@ -115,7 +115,7 @@ test("section h2 headings use the revised professional copy", () => {
   [
     "Quality assurance first, development context always.",
     "Experience that connects QA, backend work, and systems thinking.",
-    "Core skills built through real work, academic projects, and technical documentation.",
+    "Core skills built through real work experience and technical documentation.",
     "Technical exposure grouped by how it supports testing, delivery, and product understanding.",
     "Selected work that supports a QA-first profile with practical development context.",
     "A Computer Science foundation that strengthens QA judgment and software understanding.",
@@ -166,6 +166,62 @@ test("long-form text blocks use justified alignment", () => {
   assert.match(
     componentCss,
     /\.project-copy p,\s*\.timeline-card p,\s*\.contact-card p\s*\{[^}]*text-align:\s*justify;/s,
+  );
+});
+
+test("education section uses a single-column heading and a connected card track", () => {
+  const html = fs.readFileSync(path.join(projectRoot, "public/index.html"), "utf8");
+  const pageCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/pages.css"),
+    "utf8",
+  );
+  const componentCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/components.css"),
+    "utf8",
+  );
+
+  assert.match(
+    html,
+    /<section class="content-band section-alt" id="education">[\s\S]*?<div class="container education-layout">[\s\S]*?<p class="eyebrow education-eyebrow"[^>]*>Education<\/p>[\s\S]*?<h2 class="education-title"[^>]*>\s*A Computer Science foundation that strengthens QA judgment and software understanding\.\s*<\/h2>[\s\S]*?<div class="education-card-track"[^>]*>[\s\S]*?<article class="timeline-card education-card"[^>]*>/,
+  );
+  assert.match(
+    pageCss,
+    /\.education-card-track\s*\{[^}]*--education-track-gap:\s*5rem;[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*gap:\s*5rem\s+var\(--education-track-gap\);/s,
+  );
+  assert.match(
+    pageCss,
+    /\.education-title\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%;/s,
+  );
+  assert.match(
+    pageCss,
+    /@media \(max-width:\s*720px\)\s*\{[\s\S]*?\.education-card-track\s*\{[^}]*--education-track-gap:\s*5rem;[^}]*flex-direction:\s*column;[^}]*flex-wrap:\s*nowrap;[^}]*gap:\s*var\(--education-track-gap\);/s,
+  );
+  assert.match(componentCss, /@keyframes education-connector-flow-horizontal/);
+  assert.match(componentCss, /@keyframes education-connector-flow-vertical/);
+  assert.match(componentCss, /@keyframes education-node-pulse/);
+  assert.match(
+    componentCss,
+    /\.education-card:not\(:first-child\)::before\s*\{[\s\S]*top:\s*50%;[\s\S]*left:\s*0;[\s\S]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.55\)/s,
+  );
+  assert.match(
+    componentCss,
+    /\.education-card:not\(:last-child\)::after\s*\{[\s\S]*top:\s*50%;[\s\S]*left:\s*100%;[\s\S]*width:\s*var\(--education-track-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*background-image:\s*linear-gradient\([\s\S]*animation:\s*education-connector-flow-horizontal\s+1\.4s\s+linear\s+infinite;/s,
+  );
+  assert.match(
+    componentCss,
+    /@media \(max-width:\s*720px\)\s*\{[\s\S]*?\.education-card:not\(:first-child\)::before\s*\{[\s\S]*top:\s*0;[\s\S]*left:\s*50%;[\s\S]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.55\)/s,
+  );
+  assert.match(
+    componentCss,
+    /@media \(max-width:\s*720px\)\s*\{[\s\S]*?\.education-card:not\(:last-child\)::after\s*\{[\s\S]*top:\s*100%;[\s\S]*left:\s*50%;[\s\S]*width:\s*2px;[\s\S]*height:\s*var\(--education-track-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*background-image:\s*linear-gradient\([\s\S]*animation:\s*education-connector-flow-vertical\s+1\.4s\s+linear\s+infinite;/s,
+  );
+  assert.match(
+    componentCss,
+    /\.education-card\.is-visible:not\(:first-child\)::before\s*\{[\s\S]*animation:\s*education-node-pulse/s,
+  );
+  assert.doesNotMatch(
+    componentCss,
+    /\.education-card\.is-visible:not\(:last-child\)::after\s*\{/,
   );
 });
 

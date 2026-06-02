@@ -164,3 +164,141 @@
   text-align: justify;
   text-align-last: left;
 }
+
+.education-card {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.education-card:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.82rem;
+  height: 0.82rem;
+  border-radius: 999px;
+  border: 2px solid var(--surface-elevated);
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--focus-ring);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.55);
+}
+
+.education-card:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--education-track-gap);
+  height: 2px;
+  background-color: var(--accent);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 34%,
+    rgba(255, 255, 255, 0.98) 50%,
+    rgba(255, 255, 255, 0.18) 66%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-position: -100% 0;
+  background-repeat: no-repeat;
+  opacity: 0.8;
+  transform: translateY(-50%);
+  animation: education-connector-flow-horizontal 1.4s linear infinite;
+}
+
+.education-card.is-visible:not(:first-child)::before {
+  animation: education-node-pulse 0.85s ease-out 0.38s 1 forwards;
+}
+
+@keyframes education-connector-flow-horizontal {
+  0% {
+    background-position: -100% 0;
+  }
+
+  100% {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes education-connector-flow-vertical {
+  0% {
+    background-position: 0 -100%;
+  }
+
+  100% {
+    background-position: 0 100%;
+  }
+}
+
+@keyframes education-node-pulse {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.55);
+    box-shadow: 0 0 0 0 var(--focus-ring);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 0 0 0.7rem transparent;
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (max-width: 720px) {
+  .education-card:not(:first-child)::before {
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+
+  .education-card:not(:last-child)::after {
+    top: 100%;
+    left: 50%;
+    width: 2px;
+    height: var(--education-track-gap);
+    background-color: var(--accent);
+    background-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.18) 34%,
+      rgba(255, 255, 255, 0.98) 50%,
+      rgba(255, 255, 255, 0.18) 66%,
+      transparent 100%
+    );
+    background-size: 100% 200%;
+    background-position: 0 -100%;
+    background-repeat: no-repeat;
+    transform: translateX(-50%);
+    animation: education-connector-flow-vertical 1.4s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .education-card:not(:first-child)::before {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    animation: none;
+  }
+
+  .education-card:not(:last-child)::after {
+    opacity: 0.8;
+    transform: translateY(-50%);
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .education-card:not(:last-child)::after {
+    transform: translateX(-50%);
+  }
+}
