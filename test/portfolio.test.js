@@ -15,6 +15,57 @@ test("server exports app/startServer and does not hardcode a LAN hostname", () =
   assert.doesNotMatch(source, /192\.168\./);
 });
 
+test("homepage includes a custom GitHub contribution calendar section", () => {
+  const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
+  const mainJs = fs.readFileSync(path.join(projectRoot, "public/js/main.js"), "utf8");
+  const contributionJs = fs.readFileSync(
+    path.join(projectRoot, "public/js/contributions.js"),
+    "utf8",
+  );
+  const pageCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/pages.css"),
+    "utf8",
+  );
+
+  assert.match(html, /<section class="content-band" id="github-activity">[\s\S]*?<p class="eyebrow">GitHub Activity<\/p>[\s\S]*?<h2>Daily contribution boxes from my GitHub profile.<\/h2>[\s\S]*?<div class="contribution-shell" data-contribution-calendar>[\s\S]*?<div class="contribution-grid" data-contribution-grid role="img" aria-label="GitHub contribution calendar"><\/div>[\s\S]*?<ul class="contribution-legend" aria-label="Contribution level legend">/);
+  assert.match(mainJs, /import \{\s*initContributionCalendar\s*\} from "\.\/contributions\.js";/);
+  assert.match(mainJs, /initContributionCalendar\(\);/);
+  assert.match(
+    contributionJs,
+    /const contributionRange = \{\s*start: "2025-06-01",\s*end: "2026-06-02",\s*\};/s,
+  );
+  assert.match(
+    contributionJs,
+    /"2026-01-14": \{ count: 27, level: 4 \}/,
+  );
+  assert.match(
+    contributionJs,
+    /"2026-06-02": \{ count: 3, level: 1 \}/,
+  );
+  assert.match(contributionJs, /function renderContributionGrid/);
+  assert.match(contributionJs, /function renderMonthLabels/);
+  assert.match(
+    pageCss,
+    /\.contribution-viewport\s*\{[^}]*overflow-x:\s*auto;[^}]*scrollbar-width:\s*none;[^}]*-ms-overflow-style:\s*none;[^}]*\}\s*\.contribution-viewport::?-webkit-scrollbar\s*\{[^}]*display:\s*none;/s,
+  );
+  assert.match(
+    contributionJs,
+    /const contributionViewport = contributionShell\.querySelector\("\.contribution-viewport"\);[\s\S]*enableContributionWheelScroll\(contributionViewport\);/s,
+  );
+  assert.match(
+    contributionJs,
+    /function enableContributionWheelScroll\(contributionViewport\)/,
+  );
+  assert.match(contributionJs, /contributionViewport\.addEventListener\(\s*"wheel",/);
+  assert.match(contributionJs, /passive:\s*false/);
+  assert.match(contributionJs, /const scrollDelta = Math\.abs\(event\.deltaX\) > Math\.abs\(event\.deltaY\) \? event\.deltaX : event\.deltaY;/);
+  assert.match(
+    contributionJs,
+    /contributionViewport\.scrollLeft \+= scrollDelta;/,
+  );
+  assert.match(contributionJs, /event\.preventDefault\(\);/);
+});
+
 test("homepage is QA-first and links to project detail pages", () => {
   const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
 
@@ -83,6 +134,7 @@ test("structured asset, css, and js files exist", () => {
     "public/css/components.css",
     "public/css/pages.css",
     "public/js/main.js",
+    "public/js/contributions.js",
     "public/js/navigation.js",
     "public/js/sections.js",
     "public/resume.html",
@@ -126,11 +178,11 @@ test("section h2 headings use the revised professional copy", () => {
 
   [
     "Quality assurance first, development context always.",
-    "Experience that connects QA, backend work, and systems thinking.",
+    "Experience that connects the Team!",
     "Core skills built through real work experience and technical documentation.",
     "Technical exposure grouped by how it supports testing, delivery, and product understanding.",
     "Selected work that supports a QA-first profile with practical development context.",
-    "A Computer Science foundation that strengthens QA judgment and software understanding.",
+    "A Computer Science laid the foundation for Better Quality Assurance and Technical Understanding.",
     "Open to QA, backend, and quality-focused conversations.",
   ].forEach((heading) => {
     assert.match(homeHtml, new RegExp(heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
@@ -238,6 +290,38 @@ test("hero portrait avoids cover-cropping the full-body image", () => {
   );
 });
 
+test("offscreen section lifecycle observer rollback keeps only section-level containment", () => {
+  const mainCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/main.css"),
+    "utf8",
+  );
+  const componentCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/components.css"),
+    "utf8",
+  );
+  const sectionsJs = fs.readFileSync(
+    path.join(projectRoot, "public/js/sections.js"),
+    "utf8",
+  );
+
+  assert.match(
+    mainCss,
+    /main\s*>\s*section:not\(#home\)\s*\{[^}]*content-visibility:\s*auto;[^}]*contain-intrinsic-size:\s*auto\s+900px;/s,
+  );
+  assert.doesNotMatch(
+    mainCss,
+    /\.summary-panel,\s*\.experience-card,\s*\.skill-group,\s*\.project-card,\s*\.timeline-card,\s*\.contact-card\s*\{[^}]*content-visibility:\s*auto;[^}]*contain-intrinsic-size:\s*auto\s+320px;/s,
+  );
+  assert.doesNotMatch(
+    componentCss,
+    /#education:not\(\.is-in-view\)\s+\.education-card--exit-right::after|#education:not\(\.is-in-view\)\s+\.education-card--exit-left::after|#education:not\(\.is-in-view\)\s+\.education-card--exit-down::after/,
+  );
+  assert.doesNotMatch(
+    sectionsJs,
+    /const lifecycleObserver = new IntersectionObserver|classList\.toggle\("is-in-view"|lifecycleObserver\.observe\(section\)/,
+  );
+});
+
 test("tile sections use a shared three-column grid and uniform title sizing", () => {
   const componentCss = fs.readFileSync(
     path.join(projectRoot, "public/css/components.css"),
@@ -283,7 +367,7 @@ test("education section uses a single-column heading and a static serpentine edu
 
   assert.match(
     html,
-    /<section class="content-band section-alt" id="education">[\s\S]*?<div class="container education-layout">[\s\S]*?<p class="eyebrow education-eyebrow"[^>]*>Education<\/p>[\s\S]*?<h2 class="education-title"[^>]*>\s*A Computer Science foundation that strengthens QA judgment and software understanding\.\s*<\/h2>[\s\S]*?<div class="education-card-track"[^>]*>[\s\S]*?<article class="timeline-card education-card"[^>]*>/,
+    /<section class="content-band section-alt" id="education">[\s\S]*?<div class="container education-layout">[\s\S]*?<p class="eyebrow education-eyebrow"[^>]*>Education<\/p>[\s\S]*?<h2 class="education-title"[^>]*>\s*A Computer Science laid the foundation for Better Quality Assurance and Technical Understanding\.\s*<\/h2>[\s\S]*?<div class="education-card-track"[^>]*>[\s\S]*?<article class="timeline-card education-card"[^>]*>/,
   );
   assert.match(
     pageCss,
@@ -395,7 +479,7 @@ test("education section uses a single-column heading and a static serpentine edu
   );
   assert.doesNotMatch(
     pageCss,
-    /overflow-x:\s*auto|cursor:\s*grab|-webkit-mask-image:\s*linear-gradient|mask-image:\s*linear-gradient/,
+    /\.education-card-track\s*\{[^}]*overflow-x:\s*auto|\.education-card-track\s*\{[^}]*cursor:\s*grab|\.education-card-track\s*\{[^}]*-webkit-mask-image:\s*linear-gradient|\.education-card-track\s*\{[^}]*mask-image:\s*linear-gradient/s,
   );
   assert.doesNotMatch(
     pageCss,

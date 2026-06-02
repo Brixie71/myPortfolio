@@ -138,12 +138,48 @@
   grid-row: var(--education-grid-row, auto);
 }
 
+.contribution-layout {
+  display: grid;
+  gap: 2rem;
+}
+
+.contribution-shell {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.45fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.contribution-viewport {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 0.35rem;
+}
+
+.contribution-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.contribution-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
 @media (max-width: 1080px) {
   .experience-grid,
   .skill-groups,
   .project-grid,
   .contact-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .contribution-shell {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -190,5 +226,9 @@
 
   .education-title {
     font-size: clamp(2rem, 10vw, 3rem);
+  }
+
+  .contribution-footer {
+    font-size: 0.82rem;
   }
 }
