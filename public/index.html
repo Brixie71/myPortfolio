@@ -28,7 +28,8 @@
     <link rel="stylesheet" href="./css/pages.css">
   </head>
   <body>
-    <header class="site-header" id="top">
+    <div id="top" aria-hidden="true"></div>
+    <header class="site-header">
       <div class="container header-shell">
         <a class="brand" href="#top">Portfolio</a>
         <button
@@ -77,9 +78,14 @@
           </div>
           <div class="hero-visual" data-reveal>
             <img
-              src="./assets/images/profile-formal.jpg"
+              src="./assets/images/profile-formal_resized.webp"
               alt="Jhon Brix Brion in formal attire"
               class="portrait portrait-hero"
+              width="980"
+              height="1225"
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
             >
           </div>
         </div>
@@ -117,7 +123,7 @@
         <div class="container">
           <div class="section-heading" data-reveal>
             <p class="eyebrow">Experience</p>
-            <h2>Experience that connects QA, backend work, and systems thinking.</h2>
+            <h2>Experience that connects the Team!</h2>
           </div>
           <div class="experience-grid">
             <article class="experience-card" data-reveal>
@@ -260,9 +266,13 @@
           <div class="project-grid">
             <article class="project-card" data-reveal>
               <img
-                src="./assets/images/profile-campus.jpg"
+                src="./assets/images/profile-campus-project.jpg"
                 alt="Jhon Brix Brion in university attire"
                 class="project-image"
+                width="720"
+                height="450"
+                loading="lazy"
+                decoding="async"
               >
               <div class="project-copy">
                 <p class="project-type">Java desktop work</p>
@@ -276,9 +286,13 @@
             </article>
             <article class="project-card" data-reveal>
               <img
-                src="./assets/images/profile-formal.jpg"
+                src="./assets/images/profile-formal-project.jpg"
                 alt="Jhon Brix Brion in formal attire"
                 class="project-image"
+                width="720"
+                height="450"
+                loading="lazy"
+                decoding="async"
               >
               <div class="project-copy">
                 <p class="project-type">Python thesis work</p>
@@ -309,7 +323,7 @@
         <div class="container education-layout">
           <p class="eyebrow education-eyebrow" data-reveal>Education</p>
           <h2 class="education-title" data-reveal>
-            A Computer Science foundation that strengthens QA judgment and software understanding.
+            A Computer Science laid the foundation for Better Quality Assurance and Technical Understanding.
           </h2>
           <div class="education-card-track" aria-label="Education timeline">
             <article class="timeline-card education-card" data-reveal>
@@ -321,17 +335,17 @@
               </p>
             </article>
             <article class="timeline-card education-card" data-reveal>
-              <p class="timeline-year">2025 (Pevious)</p>
+              <p class="timeline-year">2025 (Previous)</p>
               <h3>Junior Application Developer</h3>
-              <p>Current professional direction</p>
+              <p>Initial Professional Direction</p>
               <p>
-                Hired as a junior backend developer with a focus on PHP, Laravel, and API-related work, supporting application development while gaining experience that strengthens QA capabilities and technical understanding.
+                Hired as a junior application developer with a focus on PHP, Laravel, and API-related work, supporting application development while gaining experience that strengthens QA capabilities and technical understanding.
               </p>
             </article>
             <article class="timeline-card education-card" data-reveal>
               <p class="timeline-year">2026 (Current)</p>
               <h3>Software Quality Assurance Analyst</h3>
-              <p>Current professional direction</p>
+              <p>Current Professional Direction</p>
               <p>
                 Current work and portfolio direction are centered on software QA, technical documentation, testing support, and the advantage of understanding backend and application behavior from a developer perspective.
               </p>

@@ -61,11 +61,18 @@
 }
 
 .hero-visual {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   align-self: stretch;
 }
 
 .portrait-hero {
-  aspect-ratio: 4 / 5;
+  width: 100%;
+  height: auto;
+  max-height: min(78vh, 46rem);
+  aspect-ratio: auto;
+  object-fit: contain;
 }
 
 .summary-layout {
@@ -90,19 +97,9 @@
 .project-grid,
 .contact-grid {
   display: grid;
-  gap: 1.25rem;
-}
-
-.skill-groups {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.experience-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.project-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
 }
 
 .education-layout {
@@ -139,10 +136,6 @@
   min-width: 0;
   grid-column: var(--education-grid-column, auto);
   grid-row: var(--education-grid-row, auto);
-}
-
-.contact-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 @media (max-width: 1080px) {

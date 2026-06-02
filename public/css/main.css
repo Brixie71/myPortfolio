@@ -135,7 +135,7 @@ a {
   z-index: 1000;
   background: var(--header-bg);
   border-bottom: 1px solid var(--header-border);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(6px);
 }
 
 .header-shell,
@@ -192,13 +192,18 @@ a {
 
 [data-reveal] {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  transform: translateY(10px);
+  transition: opacity 0.24s ease-out, transform 0.24s ease-out;
 }
 
 [data-reveal].is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+main > section:not(#home) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 .button:focus-visible,
@@ -341,6 +346,18 @@ a {
     padding: 1.25rem 0;
   }
 
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 @media (max-width: 720px) {

@@ -116,7 +116,8 @@
 .contact-card h3 {
   margin-top: 0;
   margin-bottom: 0.8rem;
-  font-size: 1.15rem;
+  font-size: clamp(1.35rem, 2vw, 1.6rem);
+  line-height: 1.2;
 }
 
 .project-card {

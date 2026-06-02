@@ -29,6 +29,18 @@ test("homepage is QA-first and links to project detail pages", () => {
   assert.match(html, /qa-case-study-template\.html/i);
 });
 
+test("homepage uses a dedicated top anchor instead of anchoring to the sticky header", () => {
+  const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
+
+  assert.match(
+    html,
+    /<body>\s*<div id="top" aria-hidden="true"><\/div>\s*<header class="site-header">/s,
+  );
+  assert.match(html, /<a class="brand" href="#top">Portfolio<\/a>/);
+  assert.match(html, /<a href="#top" class="text-link">Back to top<\/a>/);
+  assert.doesNotMatch(html, /<header class="site-header" id="top">/);
+});
+
 test("homepage reflects verified profile details from Github-Readme reference", () => {
   const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
 
@@ -166,6 +178,91 @@ test("long-form text blocks use justified alignment", () => {
   assert.match(
     componentCss,
     /\.project-copy p,\s*\.timeline-card p,\s*\.contact-card p\s*\{[^}]*text-align:\s*justify;/s,
+  );
+});
+
+test("homepage media and section reveals use performance-oriented loading and rendering hints", () => {
+  const html = fs.readFileSync(path.join(projectRoot, "public/index.html"), "utf8");
+  const mainCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/main.css"),
+    "utf8",
+  );
+  const sectionsJs = fs.readFileSync(
+    path.join(projectRoot, "public/js/sections.js"),
+    "utf8",
+  );
+
+  assert.match(
+    html,
+    /<img\s+[^>]*src="\.\/assets\/images\/[^"]+"[^>]*alt="Jhon Brix Brion in formal attire"[^>]*class="portrait portrait-hero"[^>]*width="980"[^>]*height="1225"[^>]*loading="eager"[^>]*decoding="async"[^>]*fetchpriority="high"[^>]*>/s,
+  );
+  assert.match(
+    html,
+    /<img\s+[^>]*src="\.\/assets\/images\/[^"]+"[^>]*alt="Jhon Brix Brion in university attire"[^>]*class="project-image"[^>]*width="720"[^>]*height="450"[^>]*loading="lazy"[^>]*decoding="async"[^>]*>/s,
+  );
+  assert.match(
+    html,
+    /<img\s+[^>]*src="\.\/assets\/images\/[^"]+"[^>]*alt="Jhon Brix Brion in formal attire"[^>]*class="project-image"[^>]*width="720"[^>]*height="450"[^>]*loading="lazy"[^>]*decoding="async"[^>]*>/s,
+  );
+  assert.match(
+    mainCss,
+    /main\s*>\s*section:not\(#home\)\s*\{[^}]*content-visibility:\s*auto;[^}]*contain-intrinsic-size:\s*auto\s+900px;/s,
+  );
+  assert.match(
+    mainCss,
+    /\[data-reveal\]\s*\{[^}]*transform:\s*translateY\(10px\);[^}]*transition:\s*opacity\s+0\.24s\s+ease-out,\s*transform\s+0\.24s\s+ease-out;/s,
+  );
+  assert.match(
+    sectionsJs,
+    /new IntersectionObserver\(\s*\(entries\)\s*=>[\s\S]*?\{\s*threshold:\s*0\.01,\s*rootMargin:\s*"0px 0px 10% 0px",/s,
+  );
+});
+
+test("hero portrait avoids cover-cropping the full-body image", () => {
+  const pageCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/pages.css"),
+    "utf8",
+  );
+
+  assert.match(
+    pageCss,
+    /\.hero-visual\s*\{[^}]*display:\s*flex;[^}]*align-items:\s*flex-start;[^}]*justify-content:\s*center;[^}]*\}/s,
+  );
+  assert.match(
+    pageCss,
+    /\.portrait-hero\s*\{[^}]*width:\s*100%;[^}]*height:\s*auto;[^}]*max-height:\s*min\(78vh,\s*46rem\);[^}]*aspect-ratio:\s*auto;[^}]*object-fit:\s*contain;[^}]*\}/s,
+  );
+  assert.doesNotMatch(
+    pageCss,
+    /\.portrait-hero\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5;/s,
+  );
+});
+
+test("tile sections use a shared three-column grid and uniform title sizing", () => {
+  const componentCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/components.css"),
+    "utf8",
+  );
+  const pageCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/pages.css"),
+    "utf8",
+  );
+
+  assert.match(
+    pageCss,
+    /\.skill-groups,\s*\.experience-grid,\s*\.project-grid,\s*\.contact-grid\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);[^}]*gap:\s*1\.5rem;[^}]*align-items:\s*stretch;/s,
+  );
+  assert.match(
+    pageCss,
+    /@media \(max-width:\s*1080px\)\s*\{[\s\S]*?\.experience-grid,\s*\.skill-groups,\s*\.project-grid,\s*\.contact-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/s,
+  );
+  assert.match(
+    pageCss,
+    /@media \(max-width:\s*640px\)\s*\{[\s\S]*?\.hero-grid,\s*\.experience-grid,\s*\.skill-groups,\s*\.project-grid,\s*\.contact-grid\s*\{[^}]*grid-template-columns:\s*1fr;/s,
+  );
+  assert.match(
+    componentCss,
+    /\.skill-group h3,\s*\.project-card h3,\s*\.experience-card h3,\s*\.timeline-card h3,\s*\.contact-card h3\s*\{[^}]*font-size:\s*clamp\(1\.35rem,\s*2vw,\s*1\.6rem\);[^}]*line-height:\s*1\.2;/s,
   );
 });
 
