@@ -169,7 +169,7 @@ test("long-form text blocks use justified alignment", () => {
   );
 });
 
-test("education section uses a single-column heading and a connected card track", () => {
+test("education section uses a single-column heading and a static serpentine education grid", () => {
   const html = fs.readFileSync(path.join(projectRoot, "public/index.html"), "utf8");
   const pageCss = fs.readFileSync(
     path.join(projectRoot, "public/css/pages.css"),
@@ -179,6 +179,10 @@ test("education section uses a single-column heading and a connected card track"
     path.join(projectRoot, "public/css/components.css"),
     "utf8",
   );
+  const sectionsJs = fs.readFileSync(
+    path.join(projectRoot, "public/js/sections.js"),
+    "utf8",
+  );
 
   assert.match(
     html,
@@ -186,7 +190,7 @@ test("education section uses a single-column heading and a connected card track"
   );
   assert.match(
     pageCss,
-    /\.education-card-track\s*\{[^}]*--education-track-gap:\s*5rem;[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*gap:\s*5rem\s+var\(--education-track-gap\);/s,
+    /\.education-card-track\s*\{[^}]*--education-track-gap:\s*5rem;[^}]*--education-row-gap:\s*4rem;[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);[^}]*gap:\s*var\(--education-row-gap\)\s+var\(--education-track-gap\);[^}]*align-items:\s*stretch;[^}]*overflow:\s*visible;/s,
   );
   assert.match(
     pageCss,
@@ -194,34 +198,123 @@ test("education section uses a single-column heading and a connected card track"
   );
   assert.match(
     pageCss,
-    /@media \(max-width:\s*720px\)\s*\{[\s\S]*?\.education-card-track\s*\{[^}]*--education-track-gap:\s*5rem;[^}]*flex-direction:\s*column;[^}]*flex-wrap:\s*nowrap;[^}]*gap:\s*var\(--education-track-gap\);/s,
+    /\.education-card\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*none;[^}]*min-width:\s*0;[^}]*grid-column:\s*var\(--education-grid-column,\s*auto\);[^}]*grid-row:\s*var\(--education-grid-row,\s*auto\);/s,
+  );
+  assert.match(
+    pageCss,
+    /@media \(max-width:\s*1024px\)\s*\{[\s\S]*?\.education-card-track\s*\{[^}]*--education-row-gap:\s*5rem;[^}]*grid-template-columns:\s*1fr;[^}]*gap:\s*var\(--education-row-gap\);/s,
+  );
+  assert.match(
+    pageCss,
+    /@media \(max-width:\s*1024px\)\s*\{[\s\S]*?\.education-card\s*\{[^}]*grid-column:\s*auto;[^}]*grid-row:\s*auto;/s,
+  );
+  assert.match(
+    componentCss,
+    /\.education-card--entry-left::before\s*\{[\s\S]*top:\s*50%;[\s\S]*left:\s*0;[\s\S]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.55\)/s,
   );
   assert.match(componentCss, /@keyframes education-connector-flow-horizontal/);
+  assert.match(componentCss, /@keyframes education-connector-flow-horizontal-reverse/);
   assert.match(componentCss, /@keyframes education-connector-flow-vertical/);
   assert.match(componentCss, /@keyframes education-node-pulse/);
   assert.match(
     componentCss,
-    /\.education-card:not\(:first-child\)::before\s*\{[\s\S]*top:\s*50%;[\s\S]*left:\s*0;[\s\S]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.55\)/s,
+    /\.education-card--entry-right::before\s*\{[\s\S]*top:\s*50%;[\s\S]*left:\s*100%;[\s\S]*transform:\s*translate\(50%,\s*-50%\)\s*scale\(0\.55\)/s,
   );
   assert.match(
     componentCss,
-    /\.education-card:not\(:last-child\)::after\s*\{[\s\S]*top:\s*50%;[\s\S]*left:\s*100%;[\s\S]*width:\s*var\(--education-track-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*background-image:\s*linear-gradient\([\s\S]*animation:\s*education-connector-flow-horizontal\s+1\.4s\s+linear\s+infinite;/s,
+    /\.education-card--entry-top::before\s*\{[\s\S]*top:\s*0;[\s\S]*left:\s*50%;[\s\S]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.55\)/s,
   );
   assert.match(
     componentCss,
-    /@media \(max-width:\s*720px\)\s*\{[\s\S]*?\.education-card:not\(:first-child\)::before\s*\{[\s\S]*top:\s*0;[\s\S]*left:\s*50%;[\s\S]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.55\)/s,
+    /\.education-card--exit-right::after\s*\{[\s\S]*top:\s*50%;[\s\S]*left:\s*100%;[\s\S]*width:\s*var\(--education-track-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-horizontal\s+1\.1s\s+linear\s+infinite;/s,
   );
   assert.match(
     componentCss,
-    /@media \(max-width:\s*720px\)\s*\{[\s\S]*?\.education-card:not\(:last-child\)::after\s*\{[\s\S]*top:\s*100%;[\s\S]*left:\s*50%;[\s\S]*width:\s*2px;[\s\S]*height:\s*var\(--education-track-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*background-image:\s*linear-gradient\([\s\S]*animation:\s*education-connector-flow-vertical\s+1\.4s\s+linear\s+infinite;/s,
+    /\.education-card--exit-left::after\s*\{[\s\S]*top:\s*50%;[\s\S]*right:\s*100%;[\s\S]*width:\s*var\(--education-track-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-horizontal-reverse\s+1\.1s\s+linear\s+infinite;/s,
   );
   assert.match(
     componentCss,
-    /\.education-card\.is-visible:not\(:first-child\)::before\s*\{[\s\S]*animation:\s*education-node-pulse/s,
+    /\.education-card--exit-down::after\s*\{[\s\S]*top:\s*100%;[\s\S]*left:\s*50%;[\s\S]*width:\s*2px;[\s\S]*height:\s*var\(--education-row-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-vertical\s+1\.1s\s+linear\s+infinite;/s,
+  );
+  assert.match(
+    componentCss,
+    /@media \(max-width:\s*1024px\)\s*\{[\s\S]*?\.education-card:not\(:first-child\)::before\s*\{[\s\S]*top:\s*0;[\s\S]*left:\s*50%;[\s\S]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.55\)/s,
+  );
+  assert.match(
+    componentCss,
+    /@media \(max-width:\s*1024px\)\s*\{[\s\S]*?\.education-card:not\(:last-child\)::after\s*\{[\s\S]*top:\s*100%;[\s\S]*left:\s*50%;[\s\S]*width:\s*2px;[\s\S]*height:\s*var\(--education-row-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-vertical\s+1\.1s\s+linear\s+infinite;/s,
+  );
+  assert.match(
+    componentCss,
+    /\.education-card\.is-visible\.education-card--entry-left::before,\s*\.education-card\.is-visible\.education-card--entry-right::before,\s*\.education-card\.is-visible\.education-card--entry-top::before\s*\{[\s\S]*animation:\s*education-node-pulse/s,
+  );
+  assert.match(
+    componentCss,
+    /\.education-card--terminal\s*\{[\s\S]*border-color:\s*var\(--accent\);[\s\S]*background:\s*linear-gradient\([\s\S]*var\(--surface-elevated\);[\s\S]*box-shadow:\s*0 0 0 1px var\(--focus-ring\),\s*var\(--shadow\);/s,
+  );
+  assert.match(
+    componentCss,
+    /\.education-card--terminal\s+\.timeline-year\s*\{[\s\S]*color:\s*var\(--accent-strong\);[\s\S]*font-weight:\s*700;/s,
+  );
+  assert.match(
+    componentCss,
+    /\.education-card--terminal\s+h3\s*\{[\s\S]*color:\s*var\(--accent-strong\);/s,
+  );
+  assert.match(
+    sectionsJs,
+    /const educationTrack = document\.querySelector\("\.education-card-track"\);[\s\S]*const educationCards = \[\.\.\.educationTrack\.querySelectorAll\("\.education-card"\)\];[\s\S]*const cardsPerRow = 3;/s,
+  );
+  assert.match(
+    sectionsJs,
+    /const connectorClasses = \[[\s\S]*"education-card--entry-left"[\s\S]*"education-card--entry-right"[\s\S]*"education-card--entry-top"[\s\S]*"education-card--exit-right"[\s\S]*"education-card--exit-left"[\s\S]*"education-card--exit-down"[\s\S]*\];[\s\S]*const stateClasses = \["education-card--terminal"\];/s,
+  );
+  assert.match(
+    sectionsJs,
+    /const sequence = educationCards\.map\(\(_, index\) => index\);/,
+  );
+  assert.match(
+    sectionsJs,
+    /const position = getEducationPosition\(cardIndex,\s*cardsPerRow\);[\s\S]*card\.style\.setProperty\("--education-grid-column",\s*String\(position\.column\)\);[\s\S]*card\.style\.setProperty\("--education-grid-row",\s*String\(position\.row\)\);/s,
+  );
+  assert.match(
+    sectionsJs,
+    /educationCards\.forEach\(\(card\) => \{[\s\S]*card\.classList\.remove\(\.\.\.connectorClasses,\s*\.\.\.stateClasses\);[\s\S]*\}\);[\s\S]*const terminalCard = educationCards\.at\(-1\);[\s\S]*terminalCard\?\.classList\.add\("education-card--terminal"\);/s,
+  );
+  assert.match(
+    sectionsJs,
+    /card\.classList\.add\(`education-card--entry-\$\{entryDirection\}`\);[\s\S]*card\.classList\.add\(`education-card--exit-\$\{exitDirection\}`\);/s,
+  );
+  assert.match(
+    sectionsJs,
+    /function getEducationPosition\(cardIndex,\s*cardsPerRow\)\s*\{[\s\S]*const rowIndex = Math\.floor\(cardIndex \/ cardsPerRow\);[\s\S]*const columnIndex = cardIndex % cardsPerRow;[\s\S]*const visualColumn = rowIndex % 2 === 0 \? columnIndex \+ 1 : cardsPerRow - columnIndex;[\s\S]*return \{[\s\S]*row:\s*rowIndex \+ 1,[\s\S]*column:\s*visualColumn,[\s\S]*\};[\s\S]*\}/s,
+  );
+  assert.match(
+    sectionsJs,
+    /const previousPosition = getEducationPosition\(previousIndex,\s*cardsPerRow\);[\s\S]*const currentPosition = getEducationPosition\(currentIndex,\s*cardsPerRow\);[\s\S]*return currentPosition\.column > previousPosition\.column \? "left" : "right";/s,
+  );
+  assert.match(
+    sectionsJs,
+    /const currentPosition = getEducationPosition\(currentIndex,\s*cardsPerRow\);[\s\S]*const nextPosition = getEducationPosition\(nextIndex,\s*cardsPerRow\);[\s\S]*return nextPosition\.column > currentPosition\.column \? "right" : "left";/s,
+  );
+  assert.doesNotMatch(
+    pageCss,
+    /overflow-x:\s*auto|cursor:\s*grab|-webkit-mask-image:\s*linear-gradient|mask-image:\s*linear-gradient/,
+  );
+  assert.doesNotMatch(
+    pageCss,
+    /\.education-card-track\.is-dragging\s*\{/,
+  );
+  assert.doesNotMatch(
+    sectionsJs,
+    /initEducationCarousel|pointerdown|pointermove|scrollLeft|wheel|is-dragging|matchMedia/,
+  );
+  assert.doesNotMatch(
+    sectionsJs,
+    /educationTrack\.addEventListener\(/,
   );
   assert.doesNotMatch(
     componentCss,
-    /\.education-card\.is-visible:not\(:last-child\)::after\s*\{/,
+    /\.education-card:not\(:last-child\)::after\s*\{[\s\S]*left:\s*100%;[\s\S]*width:\s*var\(--education-track-gap\);/s,
   );
 });
 

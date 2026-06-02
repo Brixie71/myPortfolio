@@ -124,16 +124,21 @@
 
 .education-card-track {
   --education-track-gap: 5rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5rem var(--education-track-gap);
+  --education-row-gap: 4rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--education-row-gap) var(--education-track-gap);
   align-items: stretch;
-  padding: 0.85rem 0 0.4rem;
+  overflow: visible;
+  padding: 0.85rem 0 0;
 }
 
 .education-card {
-  flex: 1 1 18rem;
-  min-width: min(100%, 18rem);
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  grid-column: var(--education-grid-column, auto);
+  grid-row: var(--education-grid-row, auto);
 }
 
 .contact-grid {
@@ -160,21 +165,16 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1024px) {
   .education-card-track {
-    --education-track-gap: 5rem;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: var(--education-track-gap);
-    overflow: visible;
-    padding-inline: 0;
-    padding-bottom: 0;
+    --education-row-gap: 5rem;
+    grid-template-columns: 1fr;
+    gap: var(--education-row-gap);
   }
 
   .education-card {
-    flex: 1 1 auto;
-    width: 100%;
-    min-width: 0;
+    grid-column: auto;
+    grid-row: auto;
   }
 }
 
