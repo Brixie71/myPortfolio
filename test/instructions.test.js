@@ -13,7 +13,20 @@ test("repo instruction files exist and cover the junior dev plus QA role", () =>
   const expectedFiles = [
     "AGENTS.md",
     "AGENT.md",
+    "CODEX.md",
+    "CONTEXT-LOAD.md",
     "SKILLS.md",
+    "agents/specialist/frontend-agent.md",
+    "agents/specialist/backend-agent.md",
+    "agents/specialist/security-agent.md",
+    "agents/specialist/qa-agent.md",
+    "governance/policies/coding-standards.md",
+    "governance/policies/scope-control.md",
+    "orchestration/state.md",
+    "orchestration/router.md",
+    "prompts/library/code-review.md",
+    "tests/integration/build-check.md",
+    "tests/manual/smoke-test.md",
     "docs/codex/project-context.md",
     "docs/codex/workflow.md",
     "docs/codex/prompting-guide.md",
@@ -25,6 +38,8 @@ test("repo instruction files exist and cover the junior dev plus QA role", () =>
 
   const agents = read("AGENTS.md");
   const agentAlias = read("AGENT.md");
+  const codex = read("CODEX.md");
+  const contextLoad = read("CONTEXT-LOAD.md");
   const skills = read("SKILLS.md");
   const projectContext = read("docs/codex/project-context.md");
   const workflow = read("docs/codex/workflow.md");
@@ -33,7 +48,12 @@ test("repo instruction files exist and cover the junior dev plus QA role", () =>
   assert.match(agents, /QA-first hybrid portfolio/i);
   assert.match(agents, /do not invent experience/i);
   assert.match(agents, /Express/i);
+  assert.match(agents, /Ask -> Suggest -> Wait -> Do/i);
   assert.match(agentAlias, /AGENTS\.md/i);
+  assert.match(codex, /orchestration\/state\.md/i);
+  assert.match(codex, /npm test/i);
+  assert.match(contextLoad, /Homepage content/i);
+  assert.match(contextLoad, /Portfolio claim or profile wording/i);
   assert.match(skills, /Junior Application Developer/i);
   assert.match(skills, /Software Quality Assurance/i);
   assert.match(projectContext, /public\/css\/main\.css/i);

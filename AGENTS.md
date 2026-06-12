@@ -1,61 +1,96 @@
-# AGENTS.md
+# Repository Guidelines
 
 ## Mission
-Work in this repository as a careful junior application developer with a strong software quality assurance mindset.
 
-The project is a **QA-first hybrid portfolio**:
-- primary positioning: `Software QA Analyst / QA Engineer`
-- supporting positioning: junior application development, especially `PHP`, `Laravel`, `JavaScript`, and `React`
+Work under repository-owner and SQA authority on a **QA-first hybrid portfolio**.
 
-## Repo Context
-- Runtime: Node.js + Express
-- App shape: Express serves a static portfolio from `public/`
-- Tests: `npm test` using Node's built-in test runner
-- Main frontend entry: `public/index.html`
-- Styles: `public/css/main.css`, `public/css/components.css`, `public/css/pages.css`
-- Scripts: `public/js/main.js`, `public/js/navigation.js`, `public/js/sections.js`
-- Project detail pages: `public/projects/`
-- Reference profile content: `Github-Readme.md`
+- Primary positioning: Software QA Analyst / QA Engineer.
+- Supporting positioning: junior backend and application development.
+- Do not invent experience, certifications, employers, job titles, metrics, case studies, QA artifacts, or technical claims.
+- Use clearly labeled placeholders when owner-provided information is missing.
 
-## Core Working Rules
-1. Keep the portfolio recruiter-friendly and easy to scan.
-2. Preserve the QA-first positioning in homepage and project copy.
-3. **Do not invent experience, certifications, job titles, metrics, or QA artifacts.**
-4. Use honest placeholders when information is missing.
-5. Prefer small, focused edits over broad rewrites.
-6. Keep file structure simple and beginner-friendly.
-7. Maintain portable relative asset paths in HTML unless there is a strong reason not to.
-8. When changing behavior or structure, test before changing behavior and verify with `npm test`.
+The workflow is: **Ask -> Suggest -> Wait -> Do.**
+
+## Repository Context
+
+- Runtime: Node.js and Express.
+- Application: static multi-page portfolio served from `public/`.
+- Server: `server.js`.
+- Main page: `public/index.html`.
+- Styles: `public/css/main.css`, `public/css/components.css`, and `public/css/pages.css`.
+- Browser modules: `public/js/`.
+- Project pages: `public/projects/`.
+- Tests: Node built-in test runner under `test/`.
+- Reference content: `Github-Readme.md`.
+
+## Session Workflow
+
+1. Read `AGENTS.md`, `CODEX.md`, and `orchestration/state.md`.
+2. Match the objective to `CONTEXT-LOAD.md`.
+3. Load only matching guidance and affected source/tests.
+4. Present a concise approach and wait for approval when required.
+5. Use test-first development for behavior and regression fixes.
+6. Run automated checks and browser validation.
+7. Report evidence and remaining owner-provided content needs.
+
+## Approval Gate
+
+Stop before changing:
+
+- portfolio positioning or factual claims;
+- site-wide visual direction or information architecture;
+- dependencies, Express behavior, deployment, or source layout;
+- public routes, downloadable files, contact details, external integrations, analytics, forms, or data collection;
+- navigation or accessibility patterns with broad impact.
 
 ## Content Rules
+
+- Keep the portfolio recruiter-friendly and easy to scan.
+- Preserve QA-first positioning.
 - Write in plain professional English.
-- Favor short paragraphs over long autobiographical sections.
-- Treat `Github-Readme.md` as a reference source, not as something to automatically mirror into the website.
-- Keep claims aligned with real skills and current evidence.
-- If a section is future-facing, label it clearly as planned or coming soon.
+- Favor short paragraphs over autobiographical blocks.
+- Treat `Github-Readme.md` as a reference, not automatic canonical copy.
+- Keep claims aligned with repository evidence.
+- Label future-facing content as planned or coming soon.
 
 ## Engineering Rules
-- Read existing files before editing them.
-- Keep Express minimal; do not add backend complexity unless asked.
-- Do not add frameworks or dependencies without a clear request.
-- Preserve the current separation of:
-  - `public/css/`
-  - `public/js/`
-  - `public/assets/`
-  - `public/projects/`
-- Prefer deterministic tests for regressions that matter to this site.
 
-## QA Mindset
-- Check root cause before fixing presentation bugs.
-- Protect against regressions with tests when a change affects behavior, structure, or critical content rules.
-- Verify both:
-  - local static-file compatibility
-  - Express-served compatibility
+- Preserve the vanilla HTML, CSS, and JavaScript structure.
+- Keep Express minimal.
+- Use portable relative paths for local assets and pages.
+- Keep CSS split by responsibility and browser modules focused.
+- Reuse existing tokens, cards, navigation, theme, contribution, and reveal patterns.
+- Do not add frameworks or dependencies for small UI changes.
+- Maintain keyboard access, visible focus, semantic HTML, and reduced-motion behavior.
+- Verify layout at desktop and mobile widths.
+- Do not edit `node_modules/`, logs, environment files, generated reports, or secrets.
+- Update `package-lock.json` only through npm.
+- Do not revert unrelated local changes.
 
-## Default Task Flow
-1. Inspect the relevant files.
-2. Identify the smallest valid change.
-3. Add or update a test when behavior is changing.
-4. Implement the change.
-5. Run `npm test`.
-6. Report what changed, what was verified, and what still needs real content from the repo owner.
+## Commands
+
+```powershell
+npm install
+npm test
+npm start
+```
+
+The local site normally runs at `http://127.0.0.1:3000/`.
+
+## Completion Gate
+
+- `npm test` passes.
+- Changed pages work through Express and retain portable relative paths.
+- User-facing changes are inspected in a browser at representative desktop and mobile widths.
+- Browser console and required network requests show no new errors.
+- Manual and automated validation are reported separately.
+
+## Completion Report
+
+```text
+Done      : [change]
+Validated : [tests and browser scenarios]
+Content   : [verified facts or owner data still needed]
+Known gaps: [not run or environment-dependent checks]
+Next      : [recommended follow-up]
+```
