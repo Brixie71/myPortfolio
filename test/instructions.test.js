@@ -9,7 +9,7 @@ function read(relativePath) {
   return fs.readFileSync(path.join(projectRoot, relativePath), "utf8");
 }
 
-test("repo instruction files exist and cover the junior dev plus QA role", () => {
+test("repo instruction files establish the SQA-approved full-stack portfolio workflow", () => {
   const expectedFiles = [
     "AGENTS.md",
     "AGENT.md",
@@ -46,16 +46,23 @@ test("repo instruction files exist and cover the junior dev plus QA role", () =>
   const promptingGuide = read("docs/codex/prompting-guide.md");
 
   assert.match(agents, /QA-first hybrid portfolio/i);
+  assert.match(agents, /SQA approval authority/i);
+  assert.match(agents, /Review (?:->|→) Explain (?:->|→) Suggest (?:->|→) Wait (?:->|→) Do/i);
   assert.match(agents, /do not invent experience/i);
   assert.match(agents, /Express/i);
-  assert.match(agents, /Ask -> Suggest -> Wait -> Do/i);
+  assert.match(agents, /Ask (?:->|→) Suggest (?:->|→) Wait (?:->|→) Do/i);
   assert.match(agentAlias, /AGENTS\.md/i);
   assert.match(codex, /orchestration\/state\.md/i);
   assert.match(codex, /npm test/i);
+  assert.match(codex, /owner-change review/i);
+  assert.match(codex, /wait for explicit SQA approval/i);
   assert.match(contextLoad, /Homepage content/i);
-  assert.match(contextLoad, /Portfolio claim or profile wording/i);
-  assert.match(skills, /Junior Application Developer/i);
-  assert.match(skills, /Software Quality Assurance/i);
+  assert.match(contextLoad, /Portfolio claim,? (?:or )?profile wording/i);
+  assert.match(skills, /Full-Stack Portfolio Developer/i);
+  assert.match(skills, /Software Quality\s+Assurance/i);
+  assert.match(skills, /Finding\s*:/i);
+  assert.match(skills, /Approval\s*:/i);
+  assert.doesNotMatch(skills, /Token usage:/i);
   assert.match(projectContext, /public\/css\/main\.css/i);
   assert.match(workflow, /test before changing behavior/i);
   assert.match(promptingGuide, /Good Prompt/i);

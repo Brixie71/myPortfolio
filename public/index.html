@@ -10,6 +10,11 @@
     >
     <script>
       (() => {
+        document.documentElement.classList.add("js");
+        window.portfolioRevealFallback = window.setTimeout(() => {
+          document.documentElement.classList.remove("js");
+        }, 3000);
+
         try {
           const storedTheme = window.localStorage.getItem("portfolio-theme");
           const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -267,7 +272,7 @@
           <div class="project-grid">
             <article class="project-card" data-reveal>
               <img
-                src="./assets/images/profile-campus-project.jpg"
+                src="./assets/images/profile-campus.jpg"
                 alt="Jhon Brix Brion in university attire"
                 class="project-image"
                 width="720"
@@ -287,7 +292,7 @@
             </article>
             <article class="project-card" data-reveal>
               <img
-                src="./assets/images/profile-formal-project.jpg"
+                src="./assets/images/profile-formal_resized.webp"
                 alt="Jhon Brix Brion in formal attire"
                 class="project-image"
                 width="720"
@@ -323,14 +328,27 @@
       <section class="content-band" id="github-activity">
         <div class="container contribution-layout">
           <div class="section-heading" data-reveal>
-            <p class="eyebrow">GitHub Activity</p>
-            <h2>Daily contribution boxes from my GitHub profile.</h2>
+            <p class="eyebrow">GitHub Activity Snapshot</p>
+            <h2>Contribution activity captured through June 2, 2026.</h2>
           </div>
+          <div class="github-contributions-control" data-github-contributions-control data-reveal>
+            <p class="github-contributions-prompt">“Want to see my GitHub Contributions?”</p>
+            <button class="button button-primary" type="button" data-github-contributions-load>
+              Load Live GitHub Activity
+            </button>
+            <p class="github-contributions-status" data-github-contributions-status aria-live="polite"></p>
+            <div class="github-contributions-toast" data-github-contributions-toast hidden>
+              <span>GitHub activity loaded successfully!</span>
+              <button type="button" aria-label="Dismiss notification" data-github-contributions-dismiss>Dismiss</button>
+            </div>
+          </div>
+          <div class="contribution-years" data-contribution-years>
           <div class="contribution-shell" data-contribution-calendar>
             <aside class="contribution-summary" data-reveal>
               <p class="panel-label">Profile Snapshot</p>
               <p class="contribution-summary-copy">
-                Lightweight custom render of the day-by-day contribution boxes from my GitHub profile activity.
+                Lightweight custom render of the day-by-day contribution boxes from my GitHub
+                profile. Captured through June 2, 2026; visit GitHub for current activity.
               </p>
               <dl class="contribution-metrics">
                 <div>
@@ -369,6 +387,7 @@
                 <span>More</span>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </section>
@@ -458,5 +477,6 @@
     </footer>
 
     <script type="module" src="./js/main.js"></script>
+    <script type="module" src="./js/github-contributions.js"></script>
   </body>
 </html>

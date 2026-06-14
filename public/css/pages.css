@@ -3,23 +3,25 @@
 .education-layout,
 .contact-layout {
   display: grid;
-  gap: 2rem;
+  gap: clamp(1.25rem, 4vw, 2rem);
+  min-width: 0;
 }
 
 .hero-grid {
-  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(17rem, 0.9fr);
   align-items: center;
 }
 
 .hero-copy h1 {
   margin: 0;
-  font-size: clamp(2.7rem, 6vw, 4.8rem);
-  line-height: 0.96;
+  font-size: clamp(2.45rem, 7vw, 4.8rem);
+  line-height: 1;
+  text-wrap: balance;
 }
 
 .hero-role {
   margin: 1.2rem 0 0;
-  font-size: 1.2rem;
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
   color: var(--text);
   max-width: 32rem;
 }
@@ -98,8 +100,9 @@
 .contact-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
+  gap: clamp(1rem, 3vw, 1.5rem);
   align-items: stretch;
+  min-width: 0;
 }
 
 .education-layout {
@@ -115,8 +118,8 @@
   margin: 0;
   width: 100%;
   max-width: 100%;
-  font-size: clamp(2.35rem, 5vw, 4.25rem);
-  line-height: 0.98;
+  font-size: clamp(2rem, 5vw, 3.35rem);
+  line-height: 1.1;
 }
 
 .education-card-track {
@@ -143,11 +146,30 @@
   gap: 2rem;
 }
 
+.github-contributions-control {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  text-align: center;
+}
+
+.github-contributions-prompt {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.contribution-years {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+}
+
 .contribution-shell {
   display: grid;
   grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.45fr);
   gap: 1.5rem;
   align-items: start;
+  min-width: 0;
 }
 
 .contribution-viewport {
@@ -190,6 +212,8 @@
   }
 
   .hero-visual {
+    justify-self: center;
+    width: 100%;
     max-width: 28rem;
   }
 }
@@ -207,7 +231,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 700px) {
   .hero-grid,
   .experience-grid,
   .skill-groups,
@@ -224,11 +248,44 @@
     width: 100%;
   }
 
-  .education-title {
-    font-size: clamp(2rem, 10vw, 3rem);
+  .contribution-footer {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-copy h1 {
+    font-size: clamp(2.2rem, 13vw, 3rem);
   }
 
-  .contribution-footer {
-    font-size: 0.82rem;
+  .hero-role,
+  .hero-support,
+  .summary-copy p {
+    text-align: left;
+  }
+
+  .hero-facts {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .hero-facts span {
+    width: 100%;
+    border-radius: 8px;
+  }
+
+  .portrait-hero {
+    max-height: 65vh;
+  }
+
+  .education-card-track {
+    --education-row-gap: 4rem;
+  }
+
+  .contribution-viewport {
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
   }
 }

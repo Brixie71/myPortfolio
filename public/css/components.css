@@ -14,6 +14,12 @@
   transform: translateY(-1px);
 }
 
+.button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+  transform: none;
+}
+
 .button-primary {
   background: var(--accent);
   color: var(--button-primary-text);
@@ -106,7 +112,8 @@
 .timeline-card,
 .contact-card,
 .summary-panel {
-  padding: 1.5rem;
+  padding: clamp(1.1rem, 3vw, 1.5rem);
+  min-width: 0;
 }
 
 .skill-group h3,
@@ -127,11 +134,12 @@
 .project-image {
   width: 100%;
   aspect-ratio: 16 / 10;
-  object-fit: cover;
+  object-fit: contain;
+  background: var(--surface-strong);
 }
 
 .project-copy {
-  padding: 1.5rem;
+  padding: clamp(1.1rem, 3vw, 1.5rem);
 }
 
 .project-copy p:last-child,
@@ -172,12 +180,75 @@
   border-radius: 8px;
   background: var(--surface-elevated);
   box-shadow: var(--shadow);
-  padding: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  min-width: 0;
 }
 
 .contribution-summary-copy {
   margin: 0 0 1.25rem;
   color: var(--muted);
+}
+
+.contribution-year {
+  min-width: 0;
+}
+
+.contribution-year-title {
+  margin: 0 0 0.75rem;
+  color: var(--text);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  line-height: 1.1;
+}
+
+.github-contributions-status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--muted);
+}
+
+.github-contributions-control.is-loading .github-contributions-status::before {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.5rem;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  content: "";
+  animation: contribution-loading 0.8s linear infinite;
+}
+
+.github-contributions-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100%, 34rem);
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow);
+}
+
+.github-contributions-toast[hidden] {
+  display: none;
+}
+
+.github-contributions-toast button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes contribution-loading {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .contribution-metrics {
@@ -530,6 +601,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .github-contributions-control.is-loading .github-contributions-status::before {
+    animation: none;
+  }
+
   .contribution-cell {
     transition: none;
   }
@@ -550,5 +625,39 @@
 
   .education-card--entry-right::before {
     transform: translate(50%, -50%) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .skill-group,
+  .experience-card,
+  .timeline-card,
+  .contact-card,
+  .summary-panel,
+  .project-copy,
+  .contribution-summary,
+  .contribution-calendar {
+    padding: 1rem;
+  }
+
+  .tag-list {
+    gap: 0.55rem;
+  }
+
+  .tag-list li {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.88rem;
+  }
+
+  .project-copy p,
+  .timeline-card p,
+  .contact-card p,
+  .experience-card p:last-child {
+    text-align: left;
+  }
+
+  .contribution-calendar {
+    --contribution-cell-size: 0.72rem;
+    --contribution-cell-gap: 0.18rem;
   }
 }

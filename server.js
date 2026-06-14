@@ -1,14 +1,30 @@
 const express = require("express");
 const path = require("node:path");
+const { createGitHubContributionsService } = require("./lib/github-contributions");
 
-const app = express();
 const publicDir = path.join(__dirname, "public");
 
-app.use(express.static(publicDir));
+function createApp({
+  contributionsService = createGitHubContributionsService(),
+} = {}) {
+  const configuredApp = express();
 
-app.get("/", (req, res) => {
-  res.sendFile(path.join(publicDir, "index.html"));
-});
+  configuredApp.get("/api/github/contributions", async (_req, res) => {
+    const result = await contributionsService.getContributions();
+    res.set("X-Cache", result.cacheStatus);
+    res.status(result.status).json(result.body);
+  });
+
+  configuredApp.use(express.static(publicDir));
+
+  configuredApp.get("/", (_req, res) => {
+    res.sendFile(path.join(publicDir, "index.html"));
+  });
+
+  return configuredApp;
+}
+
+const app = createApp();
 
 function startServer({
   port = Number(process.env.PORT) || 3000,
@@ -42,5 +58,6 @@ if (require.main === module) {
 
 module.exports = {
   app,
+  createApp,
   startServer,
 };

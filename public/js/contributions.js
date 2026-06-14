@@ -75,13 +75,83 @@ const longDateFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export function initContributionCalendar() {
-  const contributionShell = document.querySelector("[data-contribution-calendar]");
+const contributionLevelMap = Object.freeze({
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+});
 
-  if (!contributionShell) {
+export function initContributionCalendar(yearlyData = null) {
+  const contributionYears = document.querySelector("[data-contribution-years]");
+
+  if (!contributionYears) {
     return;
   }
 
+  if (Array.isArray(yearlyData)) {
+    renderContributionYears(contributionYears, yearlyData);
+    return;
+  }
+
+  const contributionShell = contributionYears.querySelector("[data-contribution-calendar]");
+
+  if (contributionShell) {
+    renderContributionCalendar(contributionShell, buildContributionDays());
+  }
+}
+
+function renderContributionYears(contributionYears, yearlyData) {
+  const fallbackShell = contributionYears.querySelector("[data-contribution-calendar]");
+
+  if (!fallbackShell || yearlyData.length === 0) {
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+
+  yearlyData.forEach((yearData) => {
+    const year = Number(yearData.year);
+    const contributionYear = document.createElement("article");
+    contributionYear.className = "contribution-year";
+    contributionYear.setAttribute("data-contribution-year", String(year));
+
+    const heading = document.createElement("h3");
+    heading.className = "contribution-year-title";
+    heading.textContent = String(year);
+
+    const contributionShell = fallbackShell.cloneNode(true);
+    contributionShell.removeAttribute("data-reveal");
+    contributionShell.querySelectorAll("[data-reveal]").forEach((element) => {
+      element.removeAttribute("data-reveal");
+    });
+
+    const label = contributionShell.querySelector(".panel-label");
+    const copy = contributionShell.querySelector(".contribution-summary-copy");
+    const grid = contributionShell.querySelector("[data-contribution-grid]");
+
+    if (label) {
+      label.textContent = `${year} Activity`;
+    }
+
+    if (copy) {
+      copy.textContent = `Public GitHub contribution activity recorded during ${year}.`;
+    }
+
+    if (grid) {
+      grid.setAttribute("aria-label", `GitHub contribution calendar for ${year}`);
+    }
+
+    contributionYear.append(heading, contributionShell);
+    fragment.append(contributionYear);
+    renderContributionCalendar(contributionShell, buildLiveContributionDays(yearData));
+  });
+
+  contributionYears.replaceChildren(fragment);
+}
+
+function renderContributionCalendar(contributionShell, contributionDays) {
   const contributionGrid = contributionShell.querySelector("[data-contribution-grid]");
   const contributionMonths = contributionShell.querySelector("[data-contribution-months]");
   const contributionViewport = contributionShell.querySelector(".contribution-viewport");
@@ -90,12 +160,18 @@ export function initContributionCalendar() {
     return;
   }
 
-  const contributionDays = buildContributionDays();
+  if (contributionDays.length === 0) {
+    return;
+  }
 
   renderContributionGrid(contributionGrid, contributionDays);
   renderMonthLabels(contributionMonths, contributionDays);
   populateContributionSummary(contributionShell, contributionDays);
-  enableContributionWheelScroll(contributionViewport);
+
+  if (contributionViewport.dataset.wheelScrollEnabled !== "true") {
+    enableContributionWheelScroll(contributionViewport);
+    contributionViewport.dataset.wheelScrollEnabled = "true";
+  }
 }
 
 function buildContributionDays() {
@@ -120,6 +196,17 @@ function buildContributionDays() {
   }
 
   return days;
+}
+
+function buildLiveContributionDays(liveData) {
+  return (liveData.weeks ?? []).flatMap((week, weekIndex) =>
+    (week.days ?? []).map((day) => ({
+      date: day.date,
+      count: Number(day.count) || 0,
+      level: contributionLevelMap[day.level] ?? 0,
+      weekIndex,
+    })),
+  );
 }
 
 function renderContributionGrid(contributionGrid, contributionDays) {
@@ -175,15 +262,17 @@ function renderMonthLabels(contributionMonths, contributionDays) {
 function populateContributionSummary(contributionShell, contributionDays) {
   const activeDays = contributionDays.filter((day) => day.count > 0);
   const totalContributions = activeDays.reduce((total, day) => total + day.count, 0);
+  const rangeStart = contributionDays[0]?.date ?? contributionRange.start;
+  const rangeEnd = contributionDays.at(-1)?.date ?? contributionRange.end;
   const peakDay = activeDays.reduce(
     (bestDay, currentDay) => (currentDay.count > bestDay.count ? currentDay : bestDay),
-    activeDays[0] ?? { count: 0, date: contributionRange.start },
+    activeDays[0] ?? { count: 0, date: rangeStart },
   );
 
   setContributionText(
     contributionShell,
     "[data-contribution-range]",
-    `${monthYearFormatter.format(parseIsoDate(contributionRange.start))} - ${monthYearFormatter.format(parseIsoDate(contributionRange.end))}`,
+    `${monthYearFormatter.format(parseIsoDate(rangeStart))} - ${monthYearFormatter.format(parseIsoDate(rangeEnd))}`,
   );
   setContributionText(
     contributionShell,
