@@ -1,18 +1,14 @@
-# Floating Card Reuse Guide
+# FLOATING-CARD.md
 
-This document explains how to reuse the floating side card pattern from this portfolio in other projects.
+Reuse guide for the floating side card pattern in the Jhon Brix Brion portfolio.
 
-The current implementation is used for the theme panel, but the same pattern can be adapted for:
+The current implementation is the **theme panel**. The same pattern can be adapted for:
+filters, quick settings, account tools, contextual help, notifications, debug controls,
+and floating action menus.
 
-- filters
-- quick settings
-- account tools
-- contextual help
-- notifications
-- debug controls
-- floating action menus
+---
 
-## What this component is
+## What This Component Is
 
 The floating card is a compact UI panel that:
 
@@ -21,43 +17,53 @@ The floating card is a compact UI panel that:
 - keeps the handle vertically centered against the visible card
 - slides in as a compact panel when opened
 - keeps its bottom edge fixed while growing upward as content is added
-- caps its height so it respects the same top and bottom viewport margin
+- caps its height to respect the top and bottom viewport margin
 - scrolls internally when content exceeds that max height
 - keeps the main page layout untouched
-- works well for small controls that should stay globally available
+- works well for small controls that should stay globally available without taking permanent page space
 
-In this repo, the implementation lives in:
+---
 
-- [theme.js](D:/BRIX-PORTFOLIO/public/js/theme.js)
-- [main.css](D:/BRIX-PORTFOLIO/public/css/main.css)
+## Where It Lives in This Repo
 
-## Current architecture
+| Part | File |
+|---|---|
+| Runtime module | `public/js/theme.js` |
+| Shell and panel CSS | `public/css/main.css` |
 
-The pattern is split into three parts:
+---
 
-1. **Bootstrap**
-   - A small inline script in each HTML page sets initial state before the page paints.
-   - In this repo that bootstrap is theme-specific, but the floating card pattern itself does not depend on it.
+## Architecture
 
-2. **Runtime module**
-   - `public/js/theme.js`
-   - Injects the floating card markup
-   - Handles open/close state
-   - Handles button behavior
-   - Updates labels and accessibility state
+The pattern has three parts.
 
-3. **Shared CSS**
-   - `public/css/main.css`
-   - Positions the card
-   - Keeps only the handle visible in the closed state
-   - Controls the slide animation
-   - Sizes the panel and its contents
+### 1. Bootstrap (inline script per HTML page)
 
-## CSS structure
+A small inline script sets the initial theme before the page paints, preventing a flash.
+This bootstrap is theme-specific. The floating card shell itself does not depend on it.
 
-If you want to reuse the current pattern, copy the CSS in this shape and then rename it for your own feature.
+### 2. Runtime Module (`public/js/theme.js`)
+
+- Injects the floating card markup into the page on load
+- Manages open and closed state
+- Updates ARIA state, button labels, and focus
+- Syncs with `prefers-color-scheme` when no saved override exists
+
+### 3. Shell CSS (`public/css/main.css`)
+
+- Positions the card fixed to the right edge
+- Hides the panel behind the viewport in the closed state (only the handle is visible)
+- Controls the slide animation
+- Sizes the panel, handle, and card body
+
+---
+
+## CSS Structure
+
+Copy this shape and rename the selectors for your feature.
 
 ```css
+/* Fixed overlay — does not block the page by default */
 .theme-panel {
   position: fixed;
   inset: 0;
@@ -65,6 +71,7 @@ If you want to reuse the current pattern, copy the CSS in this shape and then re
   pointer-events: none;
 }
 
+/* Slide-in container */
 .theme-card {
   --theme-handle-width: 2.35rem;
   --theme-panel-width: min(36.5vw, 19.45rem);
@@ -81,10 +88,12 @@ If you want to reuse the current pattern, copy the CSS in this shape and then re
   transition: transform 0.24s ease;
 }
 
+/* Open state — moves the whole card into view */
 .theme-panel.is-open .theme-card {
   transform: translateX(0);
 }
 
+/* Visible handle snapped to the right edge */
 .theme-handle {
   display: inline-flex;
   align-items: center;
@@ -100,6 +109,7 @@ If you want to reuse the current pattern, copy the CSS in this shape and then re
   cursor: pointer;
 }
 
+/* Panel interior — width, max height, internal scroll */
 .theme-card-body {
   align-self: flex-end;
   display: grid;
@@ -116,6 +126,7 @@ If you want to reuse the current pattern, copy the CSS in this shape and then re
   background: var(--surface-elevated);
 }
 
+/* Disable interaction while closed */
 .theme-card-body[aria-hidden="true"] {
   pointer-events: none;
 }
@@ -139,201 +150,111 @@ If you want to reuse the current pattern, copy the CSS in this shape and then re
 }
 ```
 
-### What each CSS block does
+### What Each CSS Block Does
 
-- `.theme-panel`
-  - creates a fixed full-screen layer without blocking the page by default
-- `.theme-card`
-  - controls the slide-in container, the fixed bottom offset, and the centered handle alignment
-- `.theme-panel.is-open .theme-card`
-  - moves the whole card into view
-- `.theme-handle`
-  - defines the visible snapped control at the side of the page
-- `.theme-card-body`
-  - controls the panel width, max height, bottom alignment, upward growth, and internal scrolling
-- `.theme-card-body[aria-hidden="true"]`
-  - disables interaction while closed
-- `.theme-card-title`
-  - styles the internal heading
-- `.theme-mode-button`
-  - styles the primary internal action
+| Selector | Responsibility |
+|---|---|
+| `.theme-panel` | Fixed full-screen layer; `pointer-events: none` keeps it from blocking the page |
+| `.theme-card` | Slide-in container; owns the fixed bottom offset and handle alignment |
+| `.theme-panel.is-open .theme-card` | Moves the whole card into view via `translateX(0)` |
+| `.theme-handle` | Visible snapped control on the right edge |
+| `.theme-card-body` | Panel width, max height, bottom alignment, upward growth, internal scrolling |
+| `.theme-card-body[aria-hidden="true"]` | Disables interaction while the panel is closed |
+| `.theme-card-title` | Styles the internal heading |
+| `.theme-mode-button` | Styles the primary action button inside the panel |
 
-## `theme.js` structure
+---
 
-The current implementation mixes:
+## JavaScript Structure (`theme.js`)
 
-- floating-card shell behavior
-- theme-specific behavior
-
-Here is the current module shape in simplified form:
+The current module mixes floating-card shell behavior with theme-specific behavior.
 
 ```js
+// Theme state
 const STORAGE_KEY = "portfolio-theme";
-const DARK_QUERY = "(prefers-color-scheme: dark)";
+const DARK_QUERY  = "(prefers-color-scheme: dark)";
 
-function getSystemTheme() {}
-function getStoredTheme() {}
-function getActiveTheme() {}
-function getThemeLabel(theme) {}
-function applyTheme(theme) {}
-function persistTheme(theme) {}
+function getSystemTheme()      {}  // reads browser color preference
+function getStoredTheme()      {}  // reads saved theme from localStorage
+function getActiveTheme()      {}  // reads currently applied theme from document
+function getThemeLabel(theme)  {}  // converts theme state into button text
+function applyTheme(theme)     {}  // applies theme to document.documentElement
+function persistTheme(theme)   {}  // saves the chosen theme
 
-function createThemePanel() {}
-function setPanelOpen(panel, isOpen) {}
-function updateThemeUi(panel) {}
-function bindSystemThemeSync(panel) {}
+// Floating card shell
+function createThemePanel()           {}  // injects markup into the page
+function setPanelOpen(panel, isOpen)  {}  // toggles open/closed: class, ARIA, focus, arrow
+function updateThemeUi(panel)         {}  // updates button label for next action
+function bindSystemThemeSync(panel)   {}  // keeps UI in sync with system changes
 
-export function initTheme() {}
+// Entry point
+export function initTheme() {}  // wires everything together, attaches event handlers
 ```
 
-### What each function is responsible for
+### Reusable Shell Functions
 
-- `getSystemTheme()`
-  - reads the browser system color preference
-- `getStoredTheme()`
-  - reads the saved theme from `localStorage`
-- `getActiveTheme()`
-  - reads the currently applied theme from the document
-- `getThemeLabel(theme)`
-  - converts theme state into button text such as `Dark mode` or `Light mode`
-- `applyTheme(theme)`
-  - applies the theme to `document.documentElement`
-- `persistTheme(theme)`
-  - saves the chosen theme
-- `createThemePanel()`
-  - injects the floating card markup into the page
-- `setPanelOpen(panel, isOpen)`
-  - toggles open/closed state, ARIA state, focus target, and arrow direction
-- `updateThemeUi(panel)`
-  - updates the internal button label for the next theme action
-- `bindSystemThemeSync(panel)`
-  - keeps the UI in sync with system theme changes if no saved override exists
-- `initTheme()`
-  - wires everything together and attaches the event handlers
+These belong to the floating-card pattern, not to the theme feature:
 
-## Recommended generic split
+- `createThemePanel()` — injects the shell markup
+- `setPanelOpen()` — open/close state, ARIA, and focus handoff
+- `Escape` key close listener
+- Handle state updates (arrow direction, `aria-expanded`, `aria-label`)
 
-If you want to reuse this pattern in a cleaner way, split it into:
+### Theme-Specific Functions
 
-### Generic shell module
+These belong to the theme feature and should not be in a generic floating-card module:
+
+- `STORAGE_KEY`, `getSystemTheme()`, `getStoredTheme()`, `applyTheme()`, `persistTheme()`, `updateThemeUi()`
+
+If you extract this into a generic module, move the shell functions to `floating-card.js`
+and leave the theme functions in `theme.js`.
+
+---
+
+## Recommended Generic Split
+
+If you need more than one floating panel, split into two modules:
+
+### `floating-card.js` (generic shell)
 
 ```js
-function createFloatingCard() {}
-function setFloatingCardOpen(card, isOpen) {}
-function bindFloatingCardKeyboard(card) {}
+function createFloatingCard()              {}  // renders the shell
+function setFloatingCardOpen(card, isOpen) {}  // manages ARIA state, open/close, focus
+function bindFloatingCardKeyboard(card)    {}  // Escape close, keyboard navigation
 ```
 
-This part should only know:
+Knows: how to render the shell, open and close it, manage ARIA state, and move focus.
+Does not know: what the panel is for, what its title says, or what its button does.
 
-- how to render the shell
-- how to open and close it
-- how to manage ARIA state
-- how to move focus
-
-### Feature module
+### Feature module (e.g. `theme-panel.js`)
 
 ```js
-function updateFeatureUi(card) {}
-function runFeatureAction() {}
+function updateFeatureUi(card)  {}  // updates title and button label
+function runFeatureAction()     {}  // the actual feature behavior
 export function initFeatureCard() {}
 ```
 
-This part should know:
+Knows: the title, button label, feature action, and what data it reads and writes.
+Does not know: how the shell slides in or manages ARIA.
 
-- what title to show
-- what button label to show
-- what happens when the button is pressed
-- what data or settings it reads and writes
+---
 
-## Reuse strategy
+## Reuse: Option 1 — Copy and Rename
 
-There are two good ways to reuse this pattern.
+Best when you want the exact same interaction and a fast starting point.
 
-### Option 1: Copy and rename the existing pattern
+1. Copy the CSS shell above into your stylesheet. Rename every selector for your feature.
+2. Copy the JavaScript shell below into your module.
+3. Replace the default panel content (title and button) with your feature content.
+4. Replace the placeholder callback with the real feature action.
+5. Rename every selector and `data-*` attribute so CSS, markup, and JavaScript all match.
 
-Best when:
-
-- you want the exact same interaction
-- you need a fast starting point
-- the new project already uses vanilla JS and CSS
-
-What to do:
-
-1. Paste this CSS shell into your stylesheet, then rename the selectors for your feature:
-
-```css
-.theme-panel {
-  position: fixed;
-  inset: 0;
-  z-index: 1300;
-  pointer-events: none;
-}
-
-.theme-card {
-  --theme-handle-width: 2.35rem;
-  --theme-panel-width: min(36.5vw, 19.45rem);
-  --theme-panel-offset: max(10vh, 1.5rem);
-  position: absolute;
-  right: 0;
-  bottom: var(--theme-panel-offset);
-  display: flex;
-  align-items: center;
-  width: calc(var(--theme-panel-width) + var(--theme-handle-width));
-  overflow: hidden;
-  pointer-events: auto;
-  transform: translateX(var(--theme-panel-width));
-  transition: transform 0.24s ease;
-}
-
-.theme-panel.is-open .theme-card {
-  transform: translateX(0);
-}
-
-.theme-handle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 var(--theme-handle-width);
-  width: var(--theme-handle-width);
-  height: var(--theme-handle-width);
-  border: 1px solid var(--card-border);
-  border-right: 0;
-  border-radius: 12px 0 0 12px;
-  background: var(--surface-strong);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.theme-card-body {
-  align-self: flex-end;
-  display: grid;
-  gap: 0.9rem;
-  width: var(--theme-panel-width);
-  max-width: calc(100vw - var(--theme-handle-width));
-  max-height: calc(100vh - (var(--theme-panel-offset) * 2));
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  padding: 1rem 1rem 1.08rem;
-  border: 1px solid var(--card-border);
-  border-right: 0;
-  border-radius: 12px 0 0 12px;
-  background: var(--surface-elevated);
-}
-
-.theme-card-body[aria-hidden="true"] {
-  pointer-events: none;
-}
-```
-
-2. Paste this JavaScript shell into your feature module, then keep the open/close logic intact:
+**Generic JavaScript shell:**
 
 ```js
 function createFeaturePanel() {
-  const existingPanel = document.querySelector("[data-feature-panel]");
-
-  if (existingPanel) {
-    return existingPanel;
-  }
+  const existing = document.querySelector("[data-feature-panel]");
+  if (existing) return existing;
 
   const panel = document.createElement("div");
   panel.className = "feature-panel";
@@ -369,10 +290,10 @@ function createFeaturePanel() {
 }
 
 function setFeaturePanelOpen(panel, isOpen) {
-  const handle = panel.querySelector("[data-feature-handle]");
-  const body = panel.querySelector("[data-feature-body]");
+  const handle       = panel.querySelector("[data-feature-handle]");
+  const body         = panel.querySelector("[data-feature-body]");
   const actionButton = panel.querySelector("[data-feature-action]");
-  const arrow = panel.querySelector("[data-feature-arrow]");
+  const arrow        = panel.querySelector("[data-feature-arrow]");
 
   panel.classList.toggle("is-open", isOpen);
   handle.setAttribute("aria-expanded", String(isOpen));
@@ -381,553 +302,114 @@ function setFeaturePanelOpen(panel, isOpen) {
   actionButton.tabIndex = isOpen ? 0 : -1;
   arrow.textContent = isOpen ? ">" : "<";
 
-  if (isOpen) {
-    actionButton.focus();
-    return;
-  }
-
+  if (isOpen) { actionButton.focus(); return; }
   handle.focus();
 }
 
 export function initFeaturePanel() {
-  const panel = createFeaturePanel();
-  const handle = panel.querySelector("[data-feature-handle]");
+  const panel        = createFeaturePanel();
+  const handle       = panel.querySelector("[data-feature-handle]");
   const actionButton = panel.querySelector("[data-feature-action]");
 
   setFeaturePanelOpen(panel, false);
 
   handle.addEventListener("click", () => {
-    const isOpen = panel.classList.contains("is-open");
-    setFeaturePanelOpen(panel, !isOpen);
+    setFeaturePanelOpen(panel, !panel.classList.contains("is-open"));
   });
 
   actionButton.addEventListener("click", () => {
-    // Replace this with the real feature action.
+    // Replace with the real feature action.
   });
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && panel.classList.contains("is-open")) {
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && panel.classList.contains("is-open")) {
       setFeaturePanelOpen(panel, false);
     }
   });
 }
 ```
 
-3. Replace the feature-specific content strings inside the panel markup with your own title and button label:
+---
 
-```html
-<h2 class="feature-card-title">Panel Title</h2>
-<button class="feature-action-button" type="button" data-feature-action>
-  Primary action
-</button>
-```
+## Reuse: Option 2 — Generic Module Extract
 
-Examples:
+Best when more than one panel will exist in the same project.
 
-```html
-<h2 class="help-card-title">Help</h2>
-<button class="help-action-button" type="button" data-help-action>
-  Open guide
-</button>
-```
+Refactor into:
 
-```html
-<h2 class="filter-card-title">Filters</h2>
-<button class="filter-action-button" type="button" data-filter-action>
-  Apply filters
-</button>
-```
+- `floating-card.css` — renamed selector tokens, shared shell styles
+- `floating-card.js` — shell behavior only
+- `theme-panel.js` — theme feature logic, imports shell
+- `help-panel.js`, `filter-panel.js`, etc. — other feature modules as needed
 
-4. Replace the action callback with the real behavior for your project:
+---
 
-```js
-actionButton.addEventListener("click", () => {
-  openHelpModal();
-});
-```
+## Accessibility Requirements
 
-```js
-actionButton.addEventListener("click", () => {
-  applyFilters();
-});
-```
+Keep all of these in any reused version:
 
-5. Rename the classes and data attributes consistently across CSS, markup, and JavaScript.
+- Handle is keyboard reachable (in tab order, receives focus)
+- Handle uses `aria-expanded` (true when open, false when closed)
+- Handle label changes between open and closed states
+- Panel body uses `aria-hidden` (true when closed)
+- Focus moves into the card when it opens
+- Focus returns to the handle when it closes
+- `Escape` closes the card from anywhere on the page
 
-Example rename:
+Do not rely on the arrow symbol alone to communicate open/closed state.
 
-- `theme-card` -> `help-card`
-- `theme-handle` -> `help-handle`
-- `theme-card-body` -> `help-card-body`
-- `theme-mode-button` -> `help-action-button`
+---
 
-### Option 2: Extract a generic floating card module
+## Animation Rules
 
-Best when:
+- Animate only the outer panel position (`translateX` on `.theme-card`).
+- Keep duration short: `0.2s` to `0.3s`.
+- Do not animate body opacity separately unless you coordinate it precisely with the slide duration.
+  If body opacity and slide finish at different times, the panel will appear to vanish before it closes.
+- Respect `@media (prefers-reduced-motion: reduce)` — remove the transition when motion is reduced.
+- The outer container owns the slide. The body owns internal scrolling. Never mix them.
 
-- you want to use this pattern more than once
-- you want different floating cards in the same project
-- you want cleaner separation between layout and feature logic
+---
 
-In that version:
+## Integration Checklist
 
-- one generic module handles the panel shell
-- feature-specific code provides the title, content, labels, and action behavior
+Use this when adding the pattern to a new project or a new panel to this one:
 
-That is the better long-term design if this becomes a reusable internal UI primitive.
+- [ ] Copy the panel CSS shell
+- [ ] Copy or extract the panel JS shell
+- [ ] Rename every selector and `data-*` attribute consistently across CSS, HTML, and JS
+- [ ] Replace the default title and button label
+- [ ] Replace the placeholder action callback
+- [ ] Verify closed state shows only the handle
+- [ ] Verify open state slides in cleanly
+- [ ] Verify the bottom edge stays fixed while content is added
+- [ ] Verify the card stops growing at the viewport limit
+- [ ] Verify overflow scrolls inside the card body
+- [ ] Verify `Escape` closes the card
+- [ ] Verify focus moves into the card on open
+- [ ] Verify focus returns to the handle on close
+- [ ] Verify reduced motion removes the slide transition
 
-## Minimal structure
+---
 
-The pattern needs these parts:
+## JavaScript Adaptation Checklist
 
-```html
-<aside class="floating-card">
-  <button
-    class="floating-card-handle"
-    type="button"
-    aria-controls="floating-card-body"
-    aria-expanded="false"
-    aria-label="Open panel"
-  >
-    <span aria-hidden="true"><</span>
-  </button>
+When reusing the JS for another feature:
 
-  <div
-    class="floating-card-body"
-    id="floating-card-body"
-    aria-hidden="true"
-  >
-    <h2 class="floating-card-title">Panel Title</h2>
-    <button class="floating-card-action" type="button">Primary action</button>
-  </div>
-</aside>
-```
+- [ ] Rename selector tokens and `data-*` attributes
+- [ ] Rename button labels
+- [ ] Replace the action callback
+- [ ] Keep the open/close toggle logic
+- [ ] Keep the `Escape` close behavior
+- [ ] Keep the focus handoff logic
+- [ ] Keep `aria-expanded` and `aria-hidden` management
 
-The current repo injects this structure from JavaScript instead of writing it directly in HTML. That is useful when the panel should exist on many pages without repeating markup.
-
-## Behavior contract
-
-The floating card should behave like this:
-
-- closed state:
-  - only the handle is visible
-  - the body is off-canvas
-  - the body is not interactive
-- open state:
-  - the full card slides into view
-  - the handle stays attached to the card edge
-  - the handle stays vertically centered even as the body grows
-  - the primary control inside the card can receive focus
-- growth behavior:
-  - adding more controls increases the card height upward
-  - the bottom edge stays fixed in place
-  - once the body reaches its max height, the body scrolls internally
-
-The current JS follows that pattern by toggling:
-
-- `panel.classList.toggle("is-open", isOpen)`
-- `aria-expanded`
-- `aria-hidden`
-- focus movement between the handle and the internal button
-
-## Why the current implementation works
-
-The important layout rule is that the whole card moves as one unit.
-
-That prevents the bug where:
-
-- the body disappears first
-- the handle keeps animating alone
-
-The stable approach is:
-
-- the outer card translates horizontally
-- the body does not run a separate hide animation
-- hidden state disables interaction through `aria-hidden` and pointer behavior, not abrupt visual removal
-- the handle is centered by the outer card layout
-- the body uses `align-self: flex-end` so content growth happens upward
-- the card uses a fixed bottom offset and a matching top limit through max height
-- the body uses internal scrolling instead of expanding off-screen
-
-## CSS control points
-
-The key sizing variables in this repo are in [main.css](D:/BRIX-PORTFOLIO/public/css/main.css):
-
-- `--theme-handle-width`
-- `--theme-panel-width`
-- `--theme-panel-offset`
-
-If you reuse the pattern elsewhere, define equivalent variables for your new component.
-
-Typical values to customize:
-
-- handle width
-- panel width
-- bottom offset
-- max height rule
-- title size
-- inner padding
-- button height
-- border radius
-
-## Height and overflow behavior
-
-The current pattern is designed so the panel grows upward, not downward.
-
-That is controlled by:
-
-- bottom anchoring on the outer card
-- centered alignment on the outer card
-- `align-self: flex-end` on the card body
-- a max height on the body
-- `overflow-y: auto` on the body
-
-The practical effect is:
-
-- with one button, the handle stays centered beside the card
-- add one more button, the card gets taller upward
-- add several buttons, the card keeps extending upward
-- once it hits the viewport height limit, a scrollbar appears inside the card body
-
-This is the safer behavior for reusable floating tools because it keeps the global trigger location stable.
-
-## What to change for a different purpose
-
-### Help panel
-
-Change:
-
-- title to `Help`
-- action button to `Open guide`
-- click behavior to open a docs modal or navigate to support content
-
-### Filter panel
-
-Change:
-
-- title to `Filters`
-- action button to `Apply filters`
-- body content to checkboxes, dropdowns, or segmented controls
-
-### Profile tools panel
-
-Change:
-
-- title to `Profile`
-- action button to `Manage account`
-- body content to profile shortcuts
-
-### Debug panel
-
-Change:
-
-- title to `Debug`
-- action button to `Toggle diagnostics`
-- body content to environment or feature switches
-
-## Copy checklist
-
-If you are using this guide to move the floating card into another project, use this exact order:
-
-1. Paste this CSS shell into your stylesheet:
-
-```css
-.feature-panel {
-  position: fixed;
-  inset: 0;
-  z-index: 1300;
-  pointer-events: none;
-}
-
-.feature-card {
-  --feature-handle-width: 2.35rem;
-  --feature-panel-width: min(36.5vw, 19.45rem);
-  --feature-panel-offset: max(10vh, 1.5rem);
-  position: absolute;
-  right: 0;
-  bottom: var(--feature-panel-offset);
-  display: flex;
-  align-items: center;
-  width: calc(var(--feature-panel-width) + var(--feature-handle-width));
-  overflow: hidden;
-  pointer-events: auto;
-  transform: translateX(var(--feature-panel-width));
-  transition: transform 0.24s ease;
-}
-
-.feature-panel.is-open .feature-card {
-  transform: translateX(0);
-}
-
-.feature-handle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 var(--feature-handle-width);
-  width: var(--feature-handle-width);
-  height: var(--feature-handle-width);
-  border: 1px solid var(--card-border);
-  border-right: 0;
-  border-radius: 12px 0 0 12px;
-  background: var(--surface-strong);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.feature-card-body {
-  align-self: flex-end;
-  display: grid;
-  gap: 0.9rem;
-  width: var(--feature-panel-width);
-  max-width: calc(100vw - var(--feature-handle-width));
-  max-height: calc(100vh - (var(--feature-panel-offset) * 2));
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  padding: 1rem 1rem 1.08rem;
-  border: 1px solid var(--card-border);
-  border-right: 0;
-  border-radius: 12px 0 0 12px;
-  background: var(--surface-elevated);
-}
-
-.feature-card-body[aria-hidden="true"] {
-  pointer-events: none;
-}
-```
-
-2. Paste this JavaScript shell into your module:
-
-```js
-function createFeaturePanel() {
-  const existingPanel = document.querySelector("[data-feature-panel]");
-
-  if (existingPanel) {
-    return existingPanel;
-  }
-
-  const panel = document.createElement("div");
-  panel.className = "feature-panel";
-  panel.dataset.featurePanel = "";
-  panel.innerHTML = `
-    <aside class="feature-card" data-feature-card>
-      <button
-        class="feature-handle"
-        type="button"
-        aria-controls="feature-card-body"
-        aria-expanded="false"
-        aria-label="Open panel"
-        data-feature-handle
-      >
-        <span aria-hidden="true" data-feature-arrow>&lt;</span>
-      </button>
-      <div
-        class="feature-card-body"
-        id="feature-card-body"
-        aria-hidden="true"
-        data-feature-body
-      >
-        <h2 class="feature-card-title">Panel Title</h2>
-        <button class="feature-action-button" type="button" data-feature-action>
-          Primary action
-        </button>
-      </div>
-    </aside>
-  `;
-
-  document.body.append(panel);
-  return panel;
-}
-
-function setFeaturePanelOpen(panel, isOpen) {
-  const handle = panel.querySelector("[data-feature-handle]");
-  const body = panel.querySelector("[data-feature-body]");
-  const actionButton = panel.querySelector("[data-feature-action]");
-  const arrow = panel.querySelector("[data-feature-arrow]");
-
-  panel.classList.toggle("is-open", isOpen);
-  handle.setAttribute("aria-expanded", String(isOpen));
-  handle.setAttribute("aria-label", isOpen ? "Close panel" : "Open panel");
-  body.setAttribute("aria-hidden", String(!isOpen));
-  actionButton.tabIndex = isOpen ? 0 : -1;
-  arrow.textContent = isOpen ? ">" : "<";
-
-  if (isOpen) {
-    actionButton.focus();
-    return;
-  }
-
-  handle.focus();
-}
-
-export function initFeaturePanel() {
-  const panel = createFeaturePanel();
-  const handle = panel.querySelector("[data-feature-handle]");
-  const actionButton = panel.querySelector("[data-feature-action]");
-
-  setFeaturePanelOpen(panel, false);
-
-  handle.addEventListener("click", () => {
-    const isOpen = panel.classList.contains("is-open");
-    setFeaturePanelOpen(panel, !isOpen);
-  });
-
-  actionButton.addEventListener("click", () => {
-    // Replace this with the real feature action.
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && panel.classList.contains("is-open")) {
-      setFeaturePanelOpen(panel, false);
-    }
-  });
-}
-```
-
-3. Replace this default panel content:
-
-```html
-<h2 class="feature-card-title">Panel Title</h2>
-<button class="feature-action-button" type="button" data-feature-action>
-  Primary action
-</button>
-```
-
-4. Use one of these replacements:
-
-```html
-<h2 class="help-card-title">Help</h2>
-<button class="help-action-button" type="button" data-help-action>
-  Open guide
-</button>
-```
-
-```html
-<h2 class="filter-card-title">Filters</h2>
-<button class="filter-action-button" type="button" data-filter-action>
-  Apply filters
-</button>
-```
-
-5. Replace this placeholder callback:
-
-```js
-actionButton.addEventListener("click", () => {
-  // Replace this with the real feature action.
-});
-```
-
-6. Use a real callback like one of these:
-
-```js
-actionButton.addEventListener("click", () => {
-  openHelpModal();
-});
-```
-
-```js
-actionButton.addEventListener("click", () => {
-  applyFilters();
-});
-```
-
-7. Rename every selector and data attribute so the CSS, markup, and JavaScript all match.
-
-## JavaScript adaptation checklist
-
-If reusing the current `theme.js` logic for another purpose:
-
-1. Rename the selector tokens
-2. Rename the content labels
-3. Replace the action button callback
-4. Keep the open/close logic
-5. Keep the `Escape` close behavior
-6. Keep the focus handoff logic
-
-The theme-specific parts in the current file are:
-
-- `STORAGE_KEY`
-- `getSystemTheme()`
-- `getStoredTheme()`
-- `applyTheme()`
-- `persistTheme()`
-- `updateThemeUi()`
-
-Those are feature logic, not floating-card logic.
-
-The reusable panel logic is:
-
-- `createThemePanel()`
-- `setPanelOpen()`
-- `Escape` key closing
-- handle state updates
-
-If you want a truly reusable version, split those into:
-
-- `floating-card.js` for shell behavior
-- feature module for the specific action
-
-## Accessibility requirements
-
-Keep these in any reused version:
-
-- handle must be keyboard reachable
-- handle must use `aria-expanded`
-- panel body must use `aria-hidden`
-- handle label must change between open/close states
-- focus should move into the card when opened
-- focus should return to the handle when closed
-
-Do not rely on the arrow symbol alone to describe state.
-
-## Animation guidance
-
-Good animation here is simple:
-
-- animate only the outer panel position
-- keep duration short, around `0.2s` to `0.3s`
-- avoid separate fade/hide animation on the body unless you deliberately coordinate it
-
-If you animate body opacity separately, make sure it does not disappear before the panel finishes closing.
-
-For expandable floating cards, keep these rules:
-
-- the outer container owns the slide animation
-- the body owns scrolling, not entry/exit visibility timing
-- top growth should come from normal content flow, not manual height animation
-
-## Integration checklist
-
-Use this checklist when moving the pattern into another project:
-
-- copy the panel CSS
-- copy or extract the panel JS
-- rename selectors for the new feature
-- replace the title
-- replace the button label
-- replace the action callback
-- verify closed state shows only the handle
-- verify open state slides in cleanly
-- verify the bottom edge stays fixed while content is added
-- verify the card stops growing at the viewport limit
-- verify overflow scrolls inside the card body
-- verify `Escape` closes the card
-- verify keyboard focus remains correct
-
-## Recommended extraction path
-
-If you plan to reuse this pattern more than once, refactor it into:
-
-- `floating-card.css`
-- `floating-card.js`
-- optional feature modules like:
-  - `theme-panel.js`
-  - `help-panel.js`
-  - `filter-panel.js`
-
-That is the cleanest way to stop feature-specific naming from leaking into shared UI code.
+---
 
 ## Summary
 
-Use this floating card when you need a persistent, low-noise control that should stay available without occupying permanent page space.
+Use this floating card when you need a persistent, low-noise control that stays globally available
+without occupying permanent page space.
 
-Copy the current pattern for quick reuse. Extract it into a generic module if more than one project or more than one panel will depend on it.
+Copy the current pattern for quick reuse with a new feature name.
+Extract it into a generic module if more than one panel will exist in the same project.

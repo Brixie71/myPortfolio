@@ -189,12 +189,81 @@
   color: var(--muted);
 }
 
-.contribution-year {
+.contribution-year-card {
+  display: grid;
+  gap: clamp(1rem, 3vw, 1.35rem);
+  position: relative;
+  text-align: center;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow);
+  padding: clamp(1rem, 3vw, 1.5rem);
   min-width: 0;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.contribution-year-card:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: var(--contribution-row-gap);
+  background-color: var(--accent);
+  background-image: linear-gradient(
+    0deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 30%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 255, 255, 0.32) 70%,
+    transparent 100%
+  );
+  background-size: 100% 1rem;
+  background-position: 0 calc(100% + 1rem);
+  background-repeat: no-repeat;
+  opacity: 0.8;
+  transform: translateX(-50%);
+}
+
+.contribution-year-card.is-visible:not(:last-child)::before {
+  animation: contribution-connector-flow-up 2.6s linear infinite;
+}
+
+.contribution-year-card:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0.82rem;
+  height: 0.82rem;
+  border: 2px solid var(--surface-elevated);
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--focus-ring);
+  transform: translate(-50%, 50%);
+  z-index: 1;
+}
+
+.contribution-year-card.is-visible:not(:last-child)::after {
+  animation: contribution-node-pulse 2.6s ease-out infinite;
+}
+
+.contribution-year-card:first-child {
+  border-color: var(--accent);
+  background: linear-gradient(
+      180deg,
+      rgba(15, 118, 110, 0.14) 0%,
+      rgba(15, 118, 110, 0.06) 26%,
+      transparent 100%
+    ),
+    var(--surface-elevated);
+  box-shadow: 0 0 0 1px var(--focus-ring), var(--shadow);
 }
 
 .contribution-year-title {
-  margin: 0 0 0.75rem;
+  margin: 0;
   color: var(--text);
   font-size: clamp(1.4rem, 3vw, 2rem);
   line-height: 1.1;
@@ -251,6 +320,35 @@
   }
 }
 
+@keyframes contribution-connector-flow-up {
+  0% {
+    background-position: 0 calc(100% + 1rem);
+  }
+
+  42%,
+  100% {
+    background-position: 0 -1rem;
+  }
+}
+
+@keyframes contribution-node-pulse {
+  0%,
+  42% {
+    box-shadow: 0 0 0 0 var(--focus-ring);
+    transform: translate(-50%, 50%) scale(1);
+  }
+
+  70% {
+    box-shadow: 0 0 0 0.72rem transparent;
+    transform: translate(-50%, 50%) scale(1);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    transform: translate(-50%, 50%) scale(0.88);
+  }
+}
+
 .contribution-metrics {
   display: grid;
   gap: 0.9rem;
@@ -260,6 +358,7 @@
 .contribution-metrics div {
   display: grid;
   gap: 0.18rem;
+  justify-items: center;
 }
 
 .contribution-metrics dt {
@@ -277,9 +376,31 @@
   line-height: 1.2;
 }
 
+.contribution-year-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 0;
+}
+
 .contribution-calendar {
   --contribution-cell-size: 0.82rem;
   --contribution-cell-gap: 0.22rem;
+}
+
+.contribution-year-calendar {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  justify-self: center;
+  width: min(100%, max-content);
+}
+
+.contribution-year-calendar .contribution-viewport {
+  max-width: 100%;
+}
+
+.contribution-year-calendar .contribution-footer {
+  justify-content: center;
 }
 
 .contribution-months {
@@ -452,7 +573,7 @@
   background-repeat: no-repeat;
   opacity: 0.8;
   transform: translateY(-50%);
-  animation: education-connector-flow-horizontal 1.1s linear infinite;
+  animation: education-connector-flow-horizontal 2.6s linear infinite;
 }
 
 .education-card--exit-left::after {
@@ -472,7 +593,7 @@
   background-size: 1rem 100%;
   background-position: calc(100% + 1rem) 0;
   transform: translateY(-50%);
-  animation: education-connector-flow-horizontal-reverse 1.1s linear infinite;
+  animation: education-connector-flow-horizontal-reverse 2.6s linear infinite;
 }
 
 .education-card--exit-down::after {
@@ -492,13 +613,13 @@
   background-size: 100% 1rem;
   background-position: 0 -1rem;
   transform: translateX(-50%);
-  animation: education-connector-flow-vertical 1.1s linear infinite;
+  animation: education-connector-flow-vertical 2.6s linear infinite;
 }
 
 .education-card.is-visible.education-card--entry-left::before,
 .education-card.is-visible.education-card--entry-right::before,
 .education-card.is-visible.education-card--entry-top::before {
-  animation: education-node-pulse 0.85s ease-out 0.38s 1 forwards;
+  animation: education-node-pulse 2.6s ease-out infinite;
 }
 
 @keyframes education-connector-flow-horizontal {
@@ -506,6 +627,7 @@
     background-position: -1rem 0;
   }
 
+  42%,
   100% {
     background-position: calc(100% + 1rem) 0;
   }
@@ -516,6 +638,7 @@
     background-position: calc(100% + 1rem) 0;
   }
 
+  42%,
   100% {
     background-position: -1rem 0;
   }
@@ -526,19 +649,21 @@
     background-position: 0 -1rem;
   }
 
+  42%,
   100% {
     background-position: 0 calc(100% + 1rem);
   }
 }
 
 @keyframes education-node-pulse {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.55);
+  0%,
+  42% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
     box-shadow: 0 0 0 0 var(--focus-ring);
   }
 
-  65% {
+  70% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
     box-shadow: 0 0 0 0.7rem transparent;
@@ -592,11 +717,11 @@
     background-position: 0 -1rem;
     background-repeat: no-repeat;
     transform: translateX(-50%);
-    animation: education-connector-flow-vertical 1.1s linear infinite;
+    animation: education-connector-flow-vertical 2.6s linear infinite;
   }
 
   .education-card.is-visible:not(:first-child)::before {
-    animation: education-node-pulse 0.85s ease-out 0.38s 1 forwards;
+    animation: education-node-pulse 2.6s ease-out infinite;
   }
 }
 
@@ -607,6 +732,15 @@
 
   .contribution-cell {
     transition: none;
+  }
+
+  .contribution-year-card:not(:last-child)::before {
+    animation: none;
+  }
+
+  .contribution-year-card:not(:last-child)::after {
+    animation: none;
+    transform: translate(-50%, 50%) scale(1);
   }
 
   .education-card--entry-left::before,
@@ -659,5 +793,9 @@
   .contribution-calendar {
     --contribution-cell-size: 0.72rem;
     --contribution-cell-gap: 0.18rem;
+  }
+
+  .contribution-year-metrics {
+    grid-template-columns: 1fr;
   }
 }

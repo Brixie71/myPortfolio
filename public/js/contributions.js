@@ -1,62 +1,3 @@
-const contributionRange = {
-  start: "2025-06-01",
-  end: "2026-06-02",
-};
-
-const contributionActivity = Object.freeze({
-  "2025-06-07": { count: 2, level: 1 },
-  "2025-11-15": { count: 1, level: 1 },
-  "2025-11-16": { count: 3, level: 1 },
-  "2025-11-30": { count: 1, level: 1 },
-  "2025-12-01": { count: 3, level: 1 },
-  "2025-12-02": { count: 2, level: 1 },
-  "2025-12-10": { count: 4, level: 1 },
-  "2025-12-12": { count: 3, level: 1 },
-  "2025-12-31": { count: 1, level: 1 },
-  "2026-01-03": { count: 1, level: 1 },
-  "2026-01-04": { count: 2, level: 1 },
-  "2026-01-09": { count: 1, level: 1 },
-  "2026-01-11": { count: 9, level: 2 },
-  "2026-01-12": { count: 16, level: 3 },
-  "2026-01-13": { count: 17, level: 3 },
-  "2026-01-14": { count: 27, level: 4 },
-  "2026-01-15": { count: 3, level: 1 },
-  "2026-01-16": { count: 3, level: 1 },
-  "2026-01-19": { count: 1, level: 1 },
-  "2026-01-26": { count: 6, level: 1 },
-  "2026-01-27": { count: 10, level: 2 },
-  "2026-01-28": { count: 9, level: 2 },
-  "2026-01-31": { count: 3, level: 1 },
-  "2026-02-05": { count: 4, level: 1 },
-  "2026-02-06": { count: 7, level: 2 },
-  "2026-02-09": { count: 1, level: 1 },
-  "2026-02-13": { count: 3, level: 1 },
-  "2026-02-17": { count: 7, level: 2 },
-  "2026-02-18": { count: 2, level: 1 },
-  "2026-02-23": { count: 1, level: 1 },
-  "2026-02-24": { count: 2, level: 1 },
-  "2026-02-25": { count: 3, level: 1 },
-  "2026-02-26": { count: 1, level: 1 },
-  "2026-03-01": { count: 1, level: 1 },
-  "2026-03-02": { count: 1, level: 1 },
-  "2026-03-03": { count: 2, level: 1 },
-  "2026-03-04": { count: 3, level: 1 },
-  "2026-04-07": { count: 1, level: 1 },
-  "2026-04-10": { count: 1, level: 1 },
-  "2026-05-17": { count: 1, level: 1 },
-  "2026-05-19": { count: 1, level: 1 },
-  "2026-05-20": { count: 1, level: 1 },
-  "2026-05-22": { count: 3, level: 1 },
-  "2026-05-24": { count: 4, level: 1 },
-  "2026-05-25": { count: 2, level: 1 },
-  "2026-05-27": { count: 1, level: 1 },
-  "2026-05-29": { count: 1, level: 1 },
-  "2026-05-30": { count: 2, level: 1 },
-  "2026-05-31": { count: 1, level: 1 },
-  "2026-06-01": { count: 7, level: 2 },
-  "2026-06-02": { count: 3, level: 1 },
-});
-
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   timeZone: "UTC",
@@ -92,20 +33,11 @@ export function initContributionCalendar(yearlyData = null) {
 
   if (Array.isArray(yearlyData)) {
     renderContributionYears(contributionYears, yearlyData);
-    return;
-  }
-
-  const contributionShell = contributionYears.querySelector("[data-contribution-calendar]");
-
-  if (contributionShell) {
-    renderContributionCalendar(contributionShell, buildContributionDays());
   }
 }
 
 function renderContributionYears(contributionYears, yearlyData) {
-  const fallbackShell = contributionYears.querySelector("[data-contribution-calendar]");
-
-  if (!fallbackShell || yearlyData.length === 0) {
+  if (yearlyData.length === 0) {
     return;
   }
 
@@ -113,42 +45,122 @@ function renderContributionYears(contributionYears, yearlyData) {
 
   yearlyData.forEach((yearData) => {
     const year = Number(yearData.year);
-    const contributionYear = document.createElement("article");
-    contributionYear.className = "contribution-year";
-    contributionYear.setAttribute("data-contribution-year", String(year));
+    const contributionDays = buildLiveContributionDays(yearData);
+    const contributionYear = createContributionYearCard(year, contributionDays);
 
-    const heading = document.createElement("h3");
-    heading.className = "contribution-year-title";
-    heading.textContent = String(year);
-
-    const contributionShell = fallbackShell.cloneNode(true);
-    contributionShell.removeAttribute("data-reveal");
-    contributionShell.querySelectorAll("[data-reveal]").forEach((element) => {
-      element.removeAttribute("data-reveal");
-    });
-
-    const label = contributionShell.querySelector(".panel-label");
-    const copy = contributionShell.querySelector(".contribution-summary-copy");
-    const grid = contributionShell.querySelector("[data-contribution-grid]");
-
-    if (label) {
-      label.textContent = `${year} Activity`;
-    }
-
-    if (copy) {
-      copy.textContent = `Public GitHub contribution activity recorded during ${year}.`;
-    }
-
-    if (grid) {
-      grid.setAttribute("aria-label", `GitHub contribution calendar for ${year}`);
-    }
-
-    contributionYear.append(heading, contributionShell);
     fragment.append(contributionYear);
-    renderContributionCalendar(contributionShell, buildLiveContributionDays(yearData));
+    renderContributionCalendar(contributionYear, contributionDays);
   });
 
   contributionYears.replaceChildren(fragment);
+
+  window.requestAnimationFrame(() => {
+    contributionYears.querySelectorAll(".contribution-year-card").forEach((card) => {
+      card.classList.add("is-visible");
+    });
+  });
+}
+
+function createContributionYearCard(year, contributionDays) {
+  const contributionYear = document.createElement("article");
+  contributionYear.className = "contribution-year-card";
+  contributionYear.setAttribute("data-contribution-year", String(year));
+  contributionYear.setAttribute("data-reveal", "");
+
+  const heading = document.createElement("h3");
+  heading.className = "contribution-year-title";
+  heading.textContent = String(year);
+
+  const metrics = createYearMetrics(contributionDays);
+  const calendar = createContributionCalendar(year);
+
+  contributionYear.append(heading, metrics, calendar);
+  return contributionYear;
+}
+
+function createYearMetrics(contributionDays) {
+  const metrics = document.createElement("dl");
+  metrics.className = "contribution-metrics contribution-year-metrics";
+
+  metrics.append(
+    createContributionMetric("Range", "data-contribution-range"),
+    createContributionMetric("Active days", "data-contribution-active-days"),
+    createContributionMetric("Total", "data-contribution-total"),
+    createContributionMetric("Peak day", "data-contribution-peak"),
+  );
+
+  if (contributionDays.length === 0) {
+    metrics.hidden = true;
+  }
+
+  return metrics;
+}
+
+function createContributionMetric(label, valueAttribute) {
+  const metric = document.createElement("div");
+  const term = document.createElement("dt");
+  const value = document.createElement("dd");
+
+  term.textContent = label;
+  value.textContent = "-";
+  value.setAttribute(valueAttribute, "");
+
+  metric.append(term, value);
+  return metric;
+}
+
+function createContributionCalendar(year) {
+  const calendar = document.createElement("div");
+  calendar.className = "contribution-calendar contribution-year-calendar";
+
+  const viewport = document.createElement("div");
+  viewport.className = "contribution-viewport";
+
+  const months = document.createElement("div");
+  months.className = "contribution-months";
+  months.setAttribute("aria-hidden", "true");
+  months.setAttribute("data-contribution-months", "");
+
+  const grid = document.createElement("div");
+  grid.className = "contribution-grid";
+  grid.setAttribute("role", "img");
+  grid.setAttribute("aria-label", `GitHub contribution calendar for ${year}`);
+  grid.setAttribute("data-contribution-grid", "");
+
+  const footer = document.createElement("div");
+  footer.className = "contribution-footer";
+
+  const label = document.createElement("span");
+  label.textContent = "Less";
+
+  const moreLabel = document.createElement("span");
+  moreLabel.textContent = "More";
+
+  footer.append(label, createContributionLegend(), moreLabel);
+  viewport.append(months, grid);
+  calendar.append(viewport, footer);
+
+  return calendar;
+}
+
+function createContributionLegend() {
+  const legend = document.createElement("ul");
+  legend.className = "contribution-legend";
+  legend.setAttribute("aria-label", "Contribution level legend");
+
+  for (let level = 0; level <= 4; level += 1) {
+    const item = document.createElement("li");
+    const swatch = document.createElement("span");
+
+    swatch.className = "contribution-swatch";
+    swatch.dataset.level = String(level);
+    swatch.setAttribute("aria-hidden", "true");
+
+    item.append(swatch);
+    legend.append(item);
+  }
+
+  return legend;
 }
 
 function renderContributionCalendar(contributionShell, contributionDays) {
@@ -172,30 +184,6 @@ function renderContributionCalendar(contributionShell, contributionDays) {
     enableContributionWheelScroll(contributionViewport);
     contributionViewport.dataset.wheelScrollEnabled = "true";
   }
-}
-
-function buildContributionDays() {
-  const startDate = parseIsoDate(contributionRange.start);
-  const endDate = parseIsoDate(contributionRange.end);
-  const days = [];
-
-  for (
-    let currentDate = startDate, dayIndex = 0;
-    currentDate <= endDate;
-    currentDate = addUtcDays(currentDate, 1), dayIndex += 1
-  ) {
-    const isoDate = formatIsoDate(currentDate);
-    const activity = contributionActivity[isoDate] ?? { count: 0, level: 0 };
-
-    days.push({
-      date: isoDate,
-      count: activity.count,
-      level: activity.level,
-      weekIndex: Math.floor(dayIndex / 7),
-    });
-  }
-
-  return days;
 }
 
 function buildLiveContributionDays(liveData) {
@@ -262,17 +250,19 @@ function renderMonthLabels(contributionMonths, contributionDays) {
 function populateContributionSummary(contributionShell, contributionDays) {
   const activeDays = contributionDays.filter((day) => day.count > 0);
   const totalContributions = activeDays.reduce((total, day) => total + day.count, 0);
-  const rangeStart = contributionDays[0]?.date ?? contributionRange.start;
-  const rangeEnd = contributionDays.at(-1)?.date ?? contributionRange.end;
+  const rangeStart = contributionDays[0]?.date;
+  const rangeEnd = contributionDays.at(-1)?.date;
   const peakDay = activeDays.reduce(
     (bestDay, currentDay) => (currentDay.count > bestDay.count ? currentDay : bestDay),
-    activeDays[0] ?? { count: 0, date: rangeStart },
+    activeDays[0] ?? { count: 0, date: rangeStart ?? "" },
   );
 
   setContributionText(
     contributionShell,
     "[data-contribution-range]",
-    `${monthYearFormatter.format(parseIsoDate(rangeStart))} - ${monthYearFormatter.format(parseIsoDate(rangeEnd))}`,
+    rangeStart && rangeEnd
+      ? `${monthYearFormatter.format(parseIsoDate(rangeStart))} - ${monthYearFormatter.format(parseIsoDate(rangeEnd))}`
+      : "No contribution range",
   );
   setContributionText(
     contributionShell,
@@ -332,14 +322,4 @@ function buildContributionTooltip(day) {
 function parseIsoDate(isoDate) {
   const [year, month, day] = isoDate.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day));
-}
-
-function formatIsoDate(date) {
-  return date.toISOString().slice(0, 10);
-}
-
-function addUtcDays(date, daysToAdd) {
-  const nextDate = new Date(date);
-  nextDate.setUTCDate(nextDate.getUTCDate() + daysToAdd);
-  return nextDate;
 }

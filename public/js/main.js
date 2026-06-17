@@ -1,9 +1,13 @@
-import { initContributionCalendar } from "./contributions.js";
 import { initNavigation } from "./navigation.js";
 import { initSections } from "./sections.js";
 import { initTheme } from "./theme.js";
 
-initContributionCalendar();
+document.documentElement.classList.add("js");
+
+if (window.portfolioRevealFallback) {
+  window.clearTimeout(window.portfolioRevealFallback);
+}
+
 initNavigation();
 initSections();
 initTheme();

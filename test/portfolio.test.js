@@ -6,6 +6,18 @@ const path = require("node:path");
 const projectRoot = path.resolve(__dirname, "..");
 const publicDir = path.join(projectRoot, "public");
 
+function getHtmlFiles(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = path.join(directory, entry.name);
+
+    if (entry.isDirectory()) {
+      return getHtmlFiles(fullPath);
+    }
+
+    return entry.name.endsWith(".html") ? [fullPath] : [];
+  });
+}
+
 test("server exports app/startServer and does not hardcode a LAN hostname", () => {
   const serverModule = require("../server");
   const source = fs.readFileSync(path.join(projectRoot, "server.js"), "utf8");
@@ -15,9 +27,38 @@ test("server exports app/startServer and does not hardcode a LAN hostname", () =
   assert.doesNotMatch(source, /192\.168\./);
 });
 
+test("all local HTML asset and page references resolve to files", () => {
+  const localReferencePattern = /\b(?:href|src)="([^"#?]+)"/g;
+
+  getHtmlFiles(publicDir).forEach((htmlPath) => {
+    const html = fs.readFileSync(htmlPath, "utf8");
+
+    for (const [, reference] of html.matchAll(localReferencePattern)) {
+      if (
+        reference.startsWith("http://") ||
+        reference.startsWith("https://") ||
+        reference.startsWith("mailto:") ||
+        reference.startsWith("tel:")
+      ) {
+        continue;
+      }
+
+      const resolvedPath = path.resolve(path.dirname(htmlPath), reference);
+      assert.ok(
+        fs.existsSync(resolvedPath),
+        `${path.relative(projectRoot, htmlPath)} references missing file ${reference}`,
+      );
+    }
+  });
+});
+
 test("homepage includes a custom GitHub contribution calendar section", () => {
   const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
   const mainJs = fs.readFileSync(path.join(projectRoot, "public/js/main.js"), "utf8");
+  const githubContributionsJs = fs.readFileSync(
+    path.join(projectRoot, "public/js/github-contributions.js"),
+    "utf8",
+  );
   const contributionJs = fs.readFileSync(
     path.join(projectRoot, "public/js/contributions.js"),
     "utf8",
@@ -27,21 +68,15 @@ test("homepage includes a custom GitHub contribution calendar section", () => {
     "utf8",
   );
 
-  assert.match(html, /<section class="content-band" id="github-activity">[\s\S]*?<p class="eyebrow">GitHub Activity<\/p>[\s\S]*?<h2>Daily contribution boxes from my GitHub profile.<\/h2>[\s\S]*?<div class="contribution-shell" data-contribution-calendar>[\s\S]*?<div class="contribution-grid" data-contribution-grid role="img" aria-label="GitHub contribution calendar"><\/div>[\s\S]*?<ul class="contribution-legend" aria-label="Contribution level legend">/);
-  assert.match(mainJs, /import \{\s*initContributionCalendar\s*\} from "\.\/contributions\.js";/);
-  assert.match(mainJs, /initContributionCalendar\(\);/);
-  assert.match(
-    contributionJs,
-    /const contributionRange = \{\s*start: "2025-06-01",\s*end: "2026-06-02",\s*\};/s,
-  );
-  assert.match(
-    contributionJs,
-    /"2026-01-14": \{ count: 27, level: 4 \}/,
-  );
-  assert.match(
-    contributionJs,
-    /"2026-06-02": \{ count: 3, level: 1 \}/,
-  );
+  assert.match(html, /<section class="content-band" id="github-activity">[\s\S]*?<p class="eyebrow">GitHub Activity Snapshot<\/p>[\s\S]*?<h2>Want to see my GitHub Contributions\?\.<\/h2>[\s\S]*?<div class="github-contributions-control"[^>]*data-github-contributions-control[\s\S]*?<button class="button button-primary" type="button" data-github-contributions-load>\s*Load Live GitHub Activity\s*<\/button>[\s\S]*?<div class="contribution-years" data-contribution-years><\/div>/);
+  assert.doesNotMatch(html, /data-contribution-calendar/);
+  assert.doesNotMatch(html, /<div class="contribution-grid"/);
+  assert.doesNotMatch(html, /<ul class="contribution-legend"/);
+  assert.doesNotMatch(mainJs, /initContributionCalendar\(\);/);
+  assert.match(githubContributionsJs, /import \{\s*initContributionCalendar\s*\} from "\.\/contributions\.js";/);
+  assert.match(githubContributionsJs, /initContributionCalendar\(result\.data\.years\);/);
+  assert.match(contributionJs, /function createContributionCalendar/);
+  assert.match(contributionJs, /function createContributionLegend/);
   assert.match(contributionJs, /function renderContributionGrid/);
   assert.match(contributionJs, /function renderMonthLabels/);
   assert.match(
@@ -64,6 +99,27 @@ test("homepage includes a custom GitHub contribution calendar section", () => {
     /contributionViewport\.scrollLeft \+= scrollDelta;/,
   );
   assert.match(contributionJs, /event\.preventDefault\(\);/);
+});
+
+test("GitHub activity is identified as a dated snapshot", () => {
+  const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
+
+  assert.match(html, /GitHub Activity Snapshot/i);
+  assert.match(html, /Want to see my GitHub Contributions/i);
+});
+
+test("reveal effects are enabled only after JavaScript initialization", () => {
+  const html = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
+  const mainJs = fs.readFileSync(path.join(publicDir, "js/main.js"), "utf8");
+  const mainCss = fs.readFileSync(path.join(publicDir, "css/main.css"), "utf8");
+  const sectionsJs = fs.readFileSync(path.join(publicDir, "js/sections.js"), "utf8");
+
+  assert.match(html, /document\.documentElement\.classList\.add\("js"\)/);
+  assert.match(mainJs, /document\.documentElement\.classList\.add\("js"\)/);
+  assert.match(mainCss, /\.js \[data-reveal\]\s*\{[^}]*opacity:\s*0;/s);
+  assert.doesNotMatch(mainCss, /(?:^|\n)\[data-reveal\]\s*\{[^}]*opacity:\s*0;/s);
+  assert.match(sectionsJs, /typeof IntersectionObserver !== "function"/);
+  assert.match(sectionsJs, /classList\.add\("is-visible"\)/);
 });
 
 test("homepage is QA-first and links to project detail pages", () => {
@@ -290,6 +346,137 @@ test("hero portrait avoids cover-cropping the full-body image", () => {
   );
 });
 
+test("project images preserve the complete image inside consistent frames", () => {
+  const componentCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/components.css"),
+    "utf8",
+  );
+
+  assert.match(
+    componentCss,
+    /\.project-image\s*\{[^}]*width:\s*100%;[^}]*aspect-ratio:\s*16\s*\/\s*10;[^}]*object-fit:\s*contain;[^}]*background:\s*var\(--surface-strong\);/s,
+  );
+  assert.doesNotMatch(
+    componentCss,
+    /\.project-image\s*\{[^}]*object-fit:\s*cover;/s,
+  );
+});
+
+test("homepage section headings share a full-width compact treatment", () => {
+  const homeHtml = fs.readFileSync(path.join(projectRoot, "public/index.html"), "utf8");
+  const mainCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/main.css"),
+    "utf8",
+  );
+  const pageCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/pages.css"),
+    "utf8",
+  );
+
+  assert.match(
+    mainCss,
+    /\.section-heading\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*none;[^}]*margin-bottom:\s*2rem;/s,
+  );
+  assert.match(
+    mainCss,
+    /\.section-heading h1,\s*\.section-heading h2\s*\{[^}]*font-size:\s*clamp\(2rem,\s*5vw,\s*3\.35rem\);/s,
+  );
+  assert.match(
+    pageCss,
+    /\.education-title\s*\{[^}]*font-size:\s*clamp\(2rem,\s*5vw,\s*3\.35rem\);/s,
+  );
+  assert.doesNotMatch(pageCss, /\.education-title\s*\{[^}]*4\.25rem/s);
+
+  [
+    "summary",
+    "experience",
+    "skills",
+    "tech-exposure",
+    "projects",
+    "github-activity",
+    "contact",
+  ].forEach((sectionId) => {
+    assert.match(
+      homeHtml,
+      new RegExp(
+        `<section[^>]*id="${sectionId}"[\\s\\S]*?<div class="section-heading"`,
+      ),
+    );
+  });
+});
+
+test("shared styles provide fluid spacing and overflow-safe typography", () => {
+  const mainCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/main.css"),
+    "utf8",
+  );
+  const componentCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/components.css"),
+    "utf8",
+  );
+
+  assert.match(
+    mainCss,
+    /\.container\s*\{[^}]*width:\s*min\(var\(--content-max\),\s*calc\(100%\s*-\s*clamp\([^;]+\)\)\);/s,
+  );
+  assert.match(
+    mainCss,
+    /\.content-band,\s*\.hero-band\s*\{[^}]*padding:\s*clamp\(/s,
+  );
+  assert.match(
+    mainCss,
+    /\.section-heading h1,\s*\.section-heading h2\s*\{[^}]*font-size:\s*clamp\(/s,
+  );
+  assert.match(
+    mainCss,
+    /overflow-wrap:\s*anywhere;/,
+  );
+  assert.match(
+    componentCss,
+    /@media\s*\(max-width:\s*480px\)[\s\S]*?padding:\s*1rem;/,
+  );
+});
+
+test("secondary-page navigation remains available on narrow screens", () => {
+  const mainCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/main.css"),
+    "utf8",
+  );
+
+  assert.match(
+    mainCss,
+    /@media\s*\(max-width:\s*820px\)[\s\S]*?\.menu-button\s*\+\s*\.site-nav\s*\{[\s\S]*?display:\s*none;/,
+  );
+  assert.doesNotMatch(
+    mainCss,
+    /@media\s*\(max-width:\s*820px\)[\s\S]*?(?<!\+ )\.site-nav\s*\{[\s\S]*?display:\s*none;/,
+  );
+  assert.match(
+    mainCss,
+    /@media\s*\(max-width:\s*820px\)[\s\S]*?\.header-shell\s*>\s*\.site-nav\s*\{[\s\S]*?flex-wrap:\s*wrap;/,
+  );
+});
+
+test("responsive grids collapse through tablet and phone layouts", () => {
+  const pageCss = fs.readFileSync(
+    path.join(projectRoot, "public/css/pages.css"),
+    "utf8",
+  );
+
+  assert.match(
+    pageCss,
+    /@media\s*\(max-width:\s*1080px\)[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/,
+  );
+  assert.match(
+    pageCss,
+    /@media\s*\(max-width:\s*700px\)[\s\S]*?grid-template-columns:\s*1fr;/,
+  );
+  assert.match(
+    pageCss,
+    /@media\s*\(max-width:\s*480px\)[\s\S]*?\.hero-facts\s*span\s*\{[\s\S]*?width:\s*100%;/,
+  );
+});
+
 test("offscreen section lifecycle observer rollback keeps only section-level containment", () => {
   const mainCss = fs.readFileSync(
     path.join(projectRoot, "public/css/main.css"),
@@ -334,7 +521,7 @@ test("tile sections use a shared three-column grid and uniform title sizing", ()
 
   assert.match(
     pageCss,
-    /\.skill-groups,\s*\.experience-grid,\s*\.project-grid,\s*\.contact-grid\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);[^}]*gap:\s*1\.5rem;[^}]*align-items:\s*stretch;/s,
+    /\.skill-groups,\s*\.experience-grid,\s*\.project-grid,\s*\.contact-grid\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);[^}]*gap:\s*clamp\(1rem,\s*3vw,\s*1\.5rem\);[^}]*align-items:\s*stretch;/s,
   );
   assert.match(
     pageCss,
@@ -342,7 +529,7 @@ test("tile sections use a shared three-column grid and uniform title sizing", ()
   );
   assert.match(
     pageCss,
-    /@media \(max-width:\s*640px\)\s*\{[\s\S]*?\.hero-grid,\s*\.experience-grid,\s*\.skill-groups,\s*\.project-grid,\s*\.contact-grid\s*\{[^}]*grid-template-columns:\s*1fr;/s,
+    /@media \(max-width:\s*700px\)\s*\{[\s\S]*?\.hero-grid,\s*\.experience-grid,\s*\.skill-groups,\s*\.project-grid,\s*\.contact-grid\s*\{[^}]*grid-template-columns:\s*1fr;/s,
   );
   assert.match(
     componentCss,
@@ -407,15 +594,15 @@ test("education section uses a single-column heading and a static serpentine edu
   );
   assert.match(
     componentCss,
-    /\.education-card--exit-right::after\s*\{[\s\S]*top:\s*50%;[\s\S]*left:\s*100%;[\s\S]*width:\s*var\(--education-track-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-horizontal\s+1\.1s\s+linear\s+infinite;/s,
+    /\.education-card--exit-right::after\s*\{[\s\S]*top:\s*50%;[\s\S]*left:\s*100%;[\s\S]*width:\s*var\(--education-track-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-horizontal\s+2\.6s\s+linear\s+infinite;/s,
   );
   assert.match(
     componentCss,
-    /\.education-card--exit-left::after\s*\{[\s\S]*top:\s*50%;[\s\S]*right:\s*100%;[\s\S]*width:\s*var\(--education-track-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-horizontal-reverse\s+1\.1s\s+linear\s+infinite;/s,
+    /\.education-card--exit-left::after\s*\{[\s\S]*top:\s*50%;[\s\S]*right:\s*100%;[\s\S]*width:\s*var\(--education-track-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-horizontal-reverse\s+2\.6s\s+linear\s+infinite;/s,
   );
   assert.match(
     componentCss,
-    /\.education-card--exit-down::after\s*\{[\s\S]*top:\s*100%;[\s\S]*left:\s*50%;[\s\S]*width:\s*2px;[\s\S]*height:\s*var\(--education-row-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-vertical\s+1\.1s\s+linear\s+infinite;/s,
+    /\.education-card--exit-down::after\s*\{[\s\S]*top:\s*100%;[\s\S]*left:\s*50%;[\s\S]*width:\s*2px;[\s\S]*height:\s*var\(--education-row-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-vertical\s+2\.6s\s+linear\s+infinite;/s,
   );
   assert.match(
     componentCss,
@@ -423,11 +610,11 @@ test("education section uses a single-column heading and a static serpentine edu
   );
   assert.match(
     componentCss,
-    /@media \(max-width:\s*1024px\)\s*\{[\s\S]*?\.education-card:not\(:last-child\)::after\s*\{[\s\S]*top:\s*100%;[\s\S]*left:\s*50%;[\s\S]*width:\s*2px;[\s\S]*height:\s*var\(--education-row-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-vertical\s+1\.1s\s+linear\s+infinite;/s,
+    /@media \(max-width:\s*1024px\)\s*\{[\s\S]*?\.education-card:not\(:last-child\)::after\s*\{[\s\S]*top:\s*100%;[\s\S]*left:\s*50%;[\s\S]*width:\s*2px;[\s\S]*height:\s*var\(--education-row-gap\);[\s\S]*background-color:\s*var\(--accent\);[\s\S]*animation:\s*education-connector-flow-vertical\s+2\.6s\s+linear\s+infinite;/s,
   );
   assert.match(
     componentCss,
-    /\.education-card\.is-visible\.education-card--entry-left::before,\s*\.education-card\.is-visible\.education-card--entry-right::before,\s*\.education-card\.is-visible\.education-card--entry-top::before\s*\{[\s\S]*animation:\s*education-node-pulse/s,
+    /\.education-card\.is-visible\.education-card--entry-left::before,\s*\.education-card\.is-visible\.education-card--entry-right::before,\s*\.education-card\.is-visible\.education-card--entry-top::before\s*\{[\s\S]*animation:\s*education-node-pulse\s+2\.6s\s+ease-out\s+infinite;/s,
   );
   assert.match(
     componentCss,

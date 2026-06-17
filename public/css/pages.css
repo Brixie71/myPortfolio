@@ -160,16 +160,10 @@
 }
 
 .contribution-years {
+  --contribution-row-gap: clamp(2.75rem, 6vw, 4rem);
   display: grid;
-  gap: clamp(1.5rem, 4vw, 2.5rem);
-}
-
-.contribution-shell {
-  display: grid;
-  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.45fr);
-  gap: 1.5rem;
-  align-items: start;
-  min-width: 0;
+  gap: var(--contribution-row-gap);
+  overflow: visible;
 }
 
 .contribution-viewport {
@@ -196,12 +190,6 @@
   .project-grid,
   .contact-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 960px) {
-  .contribution-shell {
-    grid-template-columns: 1fr;
   }
 }
 
