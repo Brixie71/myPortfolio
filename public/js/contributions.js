@@ -38,6 +38,7 @@ export function initContributionCalendar(yearlyData = null) {
 
 function renderContributionYears(contributionYears, yearlyData) {
   if (yearlyData.length === 0) {
+    contributionYears.replaceChildren();
     return;
   }
 

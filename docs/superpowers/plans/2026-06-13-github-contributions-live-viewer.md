@@ -1,5 +1,9 @@
 # GitHub Contributions Live Viewer Implementation Plan
 
+> **Status:** Superseded historical plan. Do not execute this plan. The accepted behavior is
+> documented in `docs/references/github-contributions-spec.md`; the static fallback described
+> below was removed by the approved yearly-calendar design.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add an on-demand, server-proxied public GitHub contribution calendar for `Brixie71` with a 24-hour cache and static fallback.

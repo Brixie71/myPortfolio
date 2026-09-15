@@ -14,7 +14,8 @@ The portfolio is intentionally positioned as:
 - Test command: `npm test`
 - Main page: `public/index.html`
 - Main styles: `public/css/main.css`, `public/css/components.css`, `public/css/pages.css`
-- Frontend behavior: `public/js/main.js`, `public/js/navigation.js`, `public/js/sections.js`
+- Frontend behavior: modules under `public/js/`, including dedicated theme and contribution modules
+- Server integration: `GET /api/github/contributions` with logic in `lib/github-contributions.js`
 - Static assets: `public/assets/images/`
 - Detail pages: `public/projects/`
 
@@ -33,3 +34,4 @@ The portfolio is intentionally positioned as:
 - honest professional claims
 - portable relative paths in HTML
 - minimal Express setup
+- server-only handling of the GitHub token

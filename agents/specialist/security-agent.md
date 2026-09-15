@@ -19,7 +19,7 @@ Authentication, authorization, sessions, cookies, secrets, input validation, upl
 
 ## Approval Gate
 
-Require explicit approval before changing identity providers, authorization models, session storage, cryptography, secret management, security headers, CORS policy, or data-retention behavior.
+Require explicit approval via nth number of questions before changing identity providers, authorization models, session storage, cryptography, secret management, security headers, CORS policy, or data-retention behavior autonomously.
 
 ## Validation
 

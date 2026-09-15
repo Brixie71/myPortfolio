@@ -7,7 +7,7 @@
   border-radius: 8px;
   text-decoration: none;
   border: 1px solid transparent;
-  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
 .button:hover {
@@ -118,8 +118,11 @@
 
 .skill-group h3,
 .project-card h3,
+.experience-card h2,
 .experience-card h3,
+.timeline-card h2,
 .timeline-card h3,
+.contact-card h2,
 .contact-card h3 {
   margin-top: 0;
   margin-bottom: 0.8rem;
@@ -443,7 +446,7 @@
 }
 
 .contribution-cell {
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.16s ease;
 }
 
 .contribution-cell:hover {

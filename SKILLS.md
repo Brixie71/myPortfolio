@@ -86,8 +86,11 @@ Approval  : [required before execution]
 - **Floating card:** see `FLOATING-CARD.md` for the full architecture. Do not duplicate theme CSS selectors for a new panel.
 - **Serpentine timeline:** see `Timeline.md` for placement logic. Keep visual row reversal in CSS grid placement, not DOM reordering.
 - **Reveal animation:** driven by Intersection Observer in `main.js`. Do not add a separate scroll listener.
-- **Contribution graph:** rendered in `main.js`. Do not add a new library for this.
+- **Contribution graph:** rendered in `contributions.js`; request state belongs in
+  `github-contributions.js`. Do not duplicate rendering logic or add a new library.
 - **Theme panel:** managed by `theme.js` only. Do not mix theme logic into `main.js`.
+- **Senior web design and engineering:** use `.agents/skills/design-engineer-web-ui/SKILL.md`
+  for cross-cutting implementation and UI/UX decisions under the same SQA approval gates.
 
 ### QA
 - Define expected behavior before implementation.

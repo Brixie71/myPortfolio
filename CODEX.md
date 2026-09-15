@@ -56,6 +56,9 @@ QA artifacts, or technical claims. Use clearly labeled placeholders when owner c
 
 ```
 MYPORTFOLIO/
+|-- .agents/
+|   `-- skills/
+|       `-- design-engineer-web-ui/
 |-- agents/
 |   |-- orchestrator/
 |   |   |-- README.md
@@ -95,6 +98,8 @@ MYPORTFOLIO/
 |   |   |-- coding-standards.md
 |   |   `-- scope-control.md
 |   `-- README.md
+|-- lib/
+|   `-- github-contributions.js
 |-- orchestration/
 |   |-- README.md
 |   |-- router.md
@@ -117,6 +122,7 @@ MYPORTFOLIO/
 |-- AGENT.md                  <- alias to AGENTS.md
 |-- AGENTS.md                 <- primary behavior file
 |-- CODEX.md                  <- this file
+|-- CONTEXT.md                <- compatibility context entry
 |-- CONTEXT-LOAD.md
 |-- FLOATING-CARD.md          <- floating panel reuse guide
 |-- Github-Readme.md          <- owner profile reference
@@ -124,7 +130,7 @@ MYPORTFOLIO/
 |-- Timeline.md
 |-- package-lock.json         <- update only through npm
 |-- package.json
-`-- server.js                 <- Express static server
+`-- server.js                 <- Express static server and approved API route
 ```
 
 ### Public (browser root)
@@ -149,8 +155,13 @@ public/
 ## File Responsibilities
 
 ### `server.js`
-Minimal Express static server. Serves `public/` as the document root.
+Minimal Express server. Serves `public/` as the document root and exposes the
+SQA-approved `GET /api/github/contributions` proxy route.
 Do not add routes, middleware, or dependencies without SQA approval.
+
+### `lib/github-contributions.js`
+Server-only GitHub GraphQL service. Owns token use, yearly response normalization,
+safe errors, and the 24-hour in-memory cache. Never expose the token to browser code.
 
 ### `public/index.html`
 Main entry point. Contains: hero section, about section, skills grid,
@@ -178,12 +189,18 @@ Page-scoped overrides that do not belong in components. Keep specificity low.
 
 ### `public/js/main.js`
 Browser module loaded by every page. Responsibilities:
-- Intersection Observer reveal animation
-- Navigation scroll behavior
-- Contribution graph rendering
-- Any shared page-init logic
+- Initialize navigation, section behavior, and the theme panel
+- Clear the reveal fallback timer
 
 Do not mix theme logic here. Theme belongs in `theme.js`.
+
+### `public/js/contributions.js`
+Creates yearly contribution cards, summaries, calendars, tooltips, and legends from
+normalized data.
+
+### `public/js/github-contributions.js`
+Owns the live contribution request and loading, success, empty, and error UI states.
+It calls the local Express proxy and never handles a GitHub token.
 
 ### `public/js/theme.js`
 Floating theme panel module. See `FLOATING-CARD.md` for the full
@@ -375,6 +392,7 @@ Stop and wait before changing:
 | Work | Guidance |
 |---|---|
 | HTML, CSS, browser JavaScript, responsive UI | `agents/specialist/frontend-agent.md` |
+| Senior engineering and web UI/UX design | `.agents/skills/design-engineer-web-ui/SKILL.md` |
 | Express server behavior or future APIs | `agents/specialist/backend-agent.md` |
 | Contact data, forms, external input, secrets | `agents/specialist/security-agent.md` |
 | Tests, browser checks, accessibility | `agents/specialist/qa-agent.md` |

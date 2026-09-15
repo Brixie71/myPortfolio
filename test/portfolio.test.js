@@ -533,8 +533,11 @@ test("tile sections use a shared three-column grid and uniform title sizing", ()
   );
   assert.match(
     componentCss,
-    /\.skill-group h3,\s*\.project-card h3,\s*\.experience-card h3,\s*\.timeline-card h3,\s*\.contact-card h3\s*\{[^}]*font-size:\s*clamp\(1\.35rem,\s*2vw,\s*1\.6rem\);[^}]*line-height:\s*1\.2;/s,
+    /\.skill-group h3,\s*\.project-card h3,[\s\S]*?\.contact-card h3\s*\{[^}]*font-size:\s*clamp\(1\.35rem,\s*2vw,\s*1\.6rem\);[^}]*line-height:\s*1\.2;/s,
   );
+  assert.match(componentCss, /\.experience-card h2,/);
+  assert.match(componentCss, /\.timeline-card h2,/);
+  assert.match(componentCss, /\.contact-card h2,/);
 });
 
 test("education section uses a single-column heading and a static serpentine education grid", () => {
@@ -734,6 +737,54 @@ test("public pages include shared theme bootstrap and runtime script", () => {
       `${relativePath} should load the shared runtime`,
     );
   });
+});
+
+test("theme initialization does not move focus before user interaction", () => {
+  const themeJs = fs.readFileSync(path.join(publicDir, "js/theme.js"), "utf8");
+
+  assert.match(themeJs, /function setPanelOpen\(panel, isOpen, restoreFocus = true\)/);
+  assert.match(themeJs, /if \(restoreFocus\) \{\s*handle\.focus\(\);\s*\}/s);
+  assert.match(themeJs, /setPanelOpen\(panel, false, false\)/);
+});
+
+test("all public pages use sequential heading levels", () => {
+  const htmlFiles = getHtmlFiles(publicDir);
+
+  htmlFiles.forEach((filePath) => {
+    const html = fs.readFileSync(filePath, "utf8");
+    const levels = [...html.matchAll(/<h([1-6])\b/gi)].map((match) => Number(match[1]));
+
+    levels.forEach((level, index) => {
+      if (index === 0) {
+        assert.equal(level, 1, `${path.relative(projectRoot, filePath)} should start with h1`);
+        return;
+      }
+
+      assert.ok(
+        level <= levels[index - 1] + 1,
+        `${path.relative(projectRoot, filePath)} jumps from h${levels[index - 1]} to h${level}`,
+      );
+    });
+  });
+});
+
+test("profile reference and public contact surfaces use verified owner data", () => {
+  const profileReference = fs.readFileSync(path.join(projectRoot, "Github-Readme.md"), "utf8");
+  const homepage = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
+  const resume = fs.readFileSync(path.join(publicDir, "resume.html"), "utf8");
+  const textResume = fs.readFileSync(
+    path.join(publicDir, "assets/files/jhon-brix-brion-resume.txt"),
+    "utf8",
+  );
+  const linkedInUrl = "https://www.linkedin.com/in/jhon-brix-brion-573126290/";
+
+  assert.match(profileReference, /^# Jhon Brix G\. Brion/m);
+  assert.match(profileReference, /Software Quality Assurance Analyst/);
+  assert.match(profileReference, /Central Luzon, Philippines/);
+  assert.doesNotMatch(profileReference, /^# Timeline\.md/m);
+  assert.match(homepage, new RegExp(linkedInUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(resume, new RegExp(linkedInUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(textResume, new RegExp(linkedInUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });
 
 test("theme runtime and compact panel styles are defined", () => {

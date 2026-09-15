@@ -28,10 +28,10 @@ The timeline pattern is a structured card sequence that:
 
 In this repo, the implementation lives in:
 
-- [index.html](D:/BRIX-PORTFOLIO/public/index.html)
-- [pages.css](D:/BRIX-PORTFOLIO/public/css/pages.css)
-- [components.css](D:/BRIX-PORTFOLIO/public/css/components.css)
-- [sections.js](D:/BRIX-PORTFOLIO/public/js/sections.js)
+- `public/index.html`
+- `public/css/pages.css`
+- `public/css/components.css`
+- `public/js/sections.js`
 
 ## Current architecture
 
@@ -177,7 +177,7 @@ The connector system uses state classes instead of depending only on `:first-chi
   left: 100%;
   width: var(--education-track-gap);
   height: 2px;
-  animation: education-connector-flow-horizontal 1.1s linear infinite;
+  animation: education-connector-flow-horizontal 2.6s linear infinite;
 }
 
 .education-card--exit-left::after {
@@ -185,7 +185,7 @@ The connector system uses state classes instead of depending only on `:first-chi
   right: 100%;
   width: var(--education-track-gap);
   height: 2px;
-  animation: education-connector-flow-horizontal-reverse 1.1s linear infinite;
+  animation: education-connector-flow-horizontal-reverse 2.6s linear infinite;
 }
 
 .education-card--exit-down::after {
@@ -193,7 +193,7 @@ The connector system uses state classes instead of depending only on `:first-chi
   left: 50%;
   width: 2px;
   height: var(--education-row-gap);
-  animation: education-connector-flow-vertical 1.1s linear infinite;
+  animation: education-connector-flow-vertical 2.6s linear infinite;
 }
 
 .education-card--terminal {
@@ -228,7 +228,9 @@ The connector system uses state classes instead of depending only on `:first-chi
 
 ## Line animation guidance
 
-The current line animation is a solid line with a moving highlight.
+The current line animation is a solid line with a moving highlight. The connector line
+and node pulse share the same `2.6s` cycle so the line finishes first, then the node
+pulses, then both repeat together.
 
 Use these rules if you want the same effect:
 
@@ -236,7 +238,8 @@ Use these rules if you want the same effect:
 - animate only the highlight sweep
 - let the horizontal and vertical directions have separate keyframes
 - keep the motion continuous instead of tied to scroll state
-- keep node pulses separate from line movement
+- keep the node pulse synchronized with the line cycle
+- disable connector and node animations under reduced motion
 
 The current implementation uses:
 
@@ -246,6 +249,11 @@ The current implementation uses:
 - `education-node-pulse`
 
 That split makes the pattern easier to reuse in future projects where the line direction changes by row.
+
+The connector keyframes complete their sweep at about `42%` of the cycle and hold the
+completed line through `100%`. `education-node-pulse` stays idle until the line sweep
+finishes, pulses near the middle of the remaining cycle, and settles before the next
+repeat.
 
 ## `sections.js` structure
 
@@ -474,8 +482,10 @@ If you reuse this pattern elsewhere:
 
 - keep card reveal animations separate from connector flow
 - keep line motion directional and lightweight
+- synchronize connector flow and node pulse when both are present
 - avoid tying the line animation to hover or drag states
 - let the terminal card stand out through shape, border, wash, or label treatment rather than extra motion
+- keep reduced-motion behavior explicit for both line and node animations
 
 This keeps the timeline readable first and decorative second.
 

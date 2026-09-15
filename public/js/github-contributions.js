@@ -42,7 +42,7 @@ if (control) {
     } catch (error) {
       status.textContent =
         error instanceof TypeError
-          ? "Could not reach GitHub. Showing the last saved snapshot."
+          ? "Could not reach GitHub. Please try again."
           : "Live data is currently unavailable.";
     } finally {
       loadButton.disabled = false;

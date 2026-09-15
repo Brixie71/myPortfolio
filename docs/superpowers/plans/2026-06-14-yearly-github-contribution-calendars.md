@@ -1,5 +1,9 @@
 # Yearly GitHub Contribution Calendars Implementation Plan
 
+> **Status:** Superseded historical plan. Do not execute unchecked steps from this file. The
+> implementation contract is `docs/references/github-contributions-spec.md`; in particular,
+> the accepted design does not preserve a static fallback calendar.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Render every active public contribution year for `Brixie71` in a separate stacked calendar container, newest first.

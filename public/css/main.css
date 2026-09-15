@@ -88,7 +88,6 @@ body {
   background: var(--bg);
   line-height: 1.6;
   overflow-x: hidden;
-  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 img {
@@ -304,9 +303,6 @@ main > section:not(#home) {
   border-right: 0;
   border-radius: 12px 0 0 12px;
   background: var(--surface-elevated);
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease;
 }
 
 .theme-card-body[aria-hidden="true"] {
@@ -331,7 +327,7 @@ main > section:not(#home) {
   background: var(--surface-strong);
   color: var(--text);
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
 .theme-mode-button:hover {

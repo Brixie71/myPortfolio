@@ -1,0 +1,4 @@
+interface:
+  display_name: "Senior Web Design Engineer"
+  short_description: "Senior engineering and accessible web UI/UX"
+  default_prompt: "Use $design-engineer-web-ui to design and implement a polished, accessible web workflow with senior engineering rigor."

@@ -6,7 +6,7 @@ Contact
 - Email: jbb7102.work@gmail.com
 - GitHub: https://github.com/Brixie71
 - Facebook: https://facebook.com/jbb.7102
-- LinkedIn: Add public profile URL when finalized
+- LinkedIn: https://www.linkedin.com/in/jhon-brix-brion-573126290/
 
 Professional Summary
 Quality-first software professional with interest in software QA, technical documentation, instructional materials, requirement review, and backend-aware testing. Computer Science graduate with supporting exposure to PHP, Laravel, Python, Java, APIs, React, Vue, PostgreSQL, MySQL, and Arduino-linked automation.

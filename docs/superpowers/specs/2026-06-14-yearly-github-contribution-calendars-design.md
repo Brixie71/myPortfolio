@@ -46,31 +46,48 @@ The token remains server-side and only public contributions are requested.
 
 ## Page Layout
 
-The existing contribution section heading, live-load button, status message, and profile link
-remain. The current single summary/calendar pair becomes a yearly list.
+The existing contribution section heading, live-load button, status message, toast, and profile
+link remain. The page starts with the button-only entry point and does not render a calendar
+until live data succeeds.
 
-Each active year receives one `.contribution-year` container containing:
+Each active year receives one `.contribution-year-card` container containing:
 
 - A visible year heading, such as `2026`
 - Total contributions, active days, and peak day for that year
-- One full calendar with month labels
+- One full January 1 through December 31 calendar with month labels, except the current year
+  ends at the request date
 - The existing Less-to-More legend
 
-Containers are stacked vertically in descending year order. Each calendar retains horizontal
-scrolling on narrow screens. The current year appears first.
+Containers are stacked vertically in descending year order in a single column. The year title,
+metrics, calendar, and legend are centered within the same card. Each calendar retains
+horizontal scrolling on narrow screens. The current year appears first.
 
-## Static Fallback
+## Initial and Error States
 
-Before live data succeeds, the existing embedded snapshot remains visible as one fallback
-container labeled `2025–2026 Snapshot`. If the API fails, that fallback remains unchanged.
-After live data succeeds, the yearly list replaces only the fallback list contents.
+Before live data succeeds, no static calendar is displayed. The contribution section shows the
+button, status region, toast container, and profile link only. If the API fails, the section keeps
+that UI visible and reports a safe status message. After live data succeeds, the yearly card list
+is inserted below the controls.
+
+## Connector Behavior
+
+The yearly cards reuse a timeline-style downward connector:
+
+- `.contribution-year-card:not(:last-child)::before` draws the vertical connector line.
+- `.contribution-year-card:not(:last-child)::after` draws the circle beneath the card.
+- The oldest visible year is the final card and does not render a circle or connector.
+- Cards receive `data-reveal` and then `is-visible` after insertion so connector animation starts
+  with the card reveal.
+- The line and circle share a `2.6s` cycle: the line completes first, then the circle pulse runs,
+  then both repeat together.
+- Reduced-motion preferences disable the connector and circle animations.
 
 ## Browser Architecture
 
 `public/js/contributions.js` remains responsible for calendar construction, tooltips, summaries,
 legends, and scroll behavior. It will render either:
 
-- the existing static fallback dataset, or
+- no calendar when no yearly data is provided, or
 - an array of normalized yearly datasets.
 
 `public/js/github-contributions.js` continues to manage only fetch and UI state. It passes
@@ -80,7 +97,7 @@ legends, and scroll behavior. It will render either:
 
 - If discovery of contribution years fails, return the existing safe error response.
 - If any yearly query fails, the complete refresh fails and stale cached data is returned when available.
-- If no stale cache exists, the static browser fallback remains visible.
+- If no stale cache exists, the button/status UI remains visible without rendering a calendar.
 - Empty years are omitted rather than displaying empty containers.
 - Token details and upstream GitHub messages are never returned to the browser.
 
@@ -103,7 +120,9 @@ Automated tests cover:
 - omission of zero-contribution years
 - 24-hour HIT and stale-cache behavior
 - stacked yearly markup and renderer contracts
-- preservation of the static fallback on errors
+- button/status preservation on errors
+- no connector circle on the oldest visible year
+- synchronized connector line and circle animations
 
 Manual browser checks cover desktop and mobile stacking, horizontal calendar scrolling, loading,
 success, failure, keyboard focus, console output, and network responses.

@@ -301,6 +301,11 @@ test("frontend contract renders stacked yearly calendars without duplicating cel
   assert.match(liveModule, /fetch\("\/api\/github\/contributions"/);
   assert.match(liveModule, /initContributionCalendar\(result\.data\.years\)/);
   assert.doesNotMatch(liveModule, /createElement\("span"\)/);
+  assert.doesNotMatch(liveModule, /Showing the last saved snapshot/);
+  assert.match(
+    renderer,
+    /if \(yearlyData\.length === 0\) \{\s*contributionYears\.replaceChildren\(\);\s*return;/s,
+  );
   assert.match(pageCss, /\.contribution-years\s*\{[^}]*display:\s*grid;[^}]*gap:/s);
   assert.match(pageCss, /--contribution-row-gap:/);
   assert.match(componentCss, /\.contribution-year-card\s*\{[^}]*min-width:\s*0;/s);

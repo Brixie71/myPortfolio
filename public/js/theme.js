@@ -75,7 +75,7 @@ function createThemePanel() {
   return panel;
 }
 
-function setPanelOpen(panel, isOpen) {
+function setPanelOpen(panel, isOpen, restoreFocus = true) {
   const handle = panel.querySelector("[data-theme-handle]");
   const body = panel.querySelector("[data-theme-body]");
   const modeButton = panel.querySelector("[data-theme-mode-button]");
@@ -93,7 +93,9 @@ function setPanelOpen(panel, isOpen) {
     return;
   }
 
-  handle.focus();
+  if (restoreFocus) {
+    handle.focus();
+  }
 }
 
 function updateThemeUi(panel) {
@@ -135,7 +137,7 @@ export function initTheme() {
     applyTheme(getStoredTheme() || getSystemTheme());
   }
 
-  setPanelOpen(panel, false);
+  setPanelOpen(panel, false, false);
   updateThemeUi(panel);
   bindSystemThemeSync(panel);
 

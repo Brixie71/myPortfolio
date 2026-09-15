@@ -13,10 +13,11 @@ Do not load files from other rows unless a task explicitly spans multiple object
 | Resume or CV page | `docs/codex/project-context.md` → `agents/specialist/frontend-agent.md` → `public/resume.html` → relevant CSS → relevant test |
 | Project detail page | `docs/codex/project-context.md` → `agents/specialist/frontend-agent.md` → affected `public/projects/*.html` → relevant CSS → relevant test |
 | Styling or responsive issue | `agents/specialist/frontend-agent.md` → `agents/specialist/qa-agent.md` → affected CSS → affected HTML → relevant test |
-| Navigation, theme panel, reveal, or contribution behavior | `agents/specialist/frontend-agent.md` → affected browser module (`main.js` or `theme.js`) → relevant test |
+| Navigation, theme panel, reveal, or contribution behavior | `agents/specialist/frontend-agent.md` → affected module (`navigation.js`, `sections.js`, `theme.js`, `contributions.js`, or `github-contributions.js`) → relevant test |
 | Timeline or Education section | `Timeline.md` → `agents/specialist/frontend-agent.md` → `public/index.html` → `public/css/pages.css` → `public/css/components.css` → `public/js/sections.js` → relevant test |
 | Floating card or theme panel | `FLOATING-CARD.md` → `agents/specialist/frontend-agent.md` → `public/js/theme.js` → `public/css/main.css` → relevant test |
-| Express or serving issue | `agents/specialist/backend-agent.md` → `server.js` → server tests |
+| Express, GitHub proxy, or serving issue | `agents/specialist/backend-agent.md` → `server.js` → `lib/github-contributions.js` when applicable → server tests |
+| Senior engineering and web UI/UX design | `.agents/skills/design-engineer-web-ui/SKILL.md` → relevant specialist guidance → affected source → relevant test |
 | Contact data, forms, external input, or privacy | `agents/specialist/security-agent.md` → affected page → affected server code → tests |
 | Portfolio claim, profile wording, or bio copy | `docs/codex/project-context.md` → `Github-Readme.md` → affected page → relevant test |
 | Accessibility or browser QA | `agents/specialist/qa-agent.md` → `tests/manual/smoke-test.md` → affected source |

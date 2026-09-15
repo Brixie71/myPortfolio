@@ -30,6 +30,9 @@ test("repo instruction files establish the SQA-approved full-stack portfolio wor
     "docs/codex/project-context.md",
     "docs/codex/workflow.md",
     "docs/codex/prompting-guide.md",
+    "CONTEXT.md",
+    ".agents/skills/design-engineer-web-ui/SKILL.md",
+    ".agents/skills/design-engineer-web-ui/agents/openai.yaml",
   ];
 
   expectedFiles.forEach((relativePath) => {
@@ -44,6 +47,8 @@ test("repo instruction files establish the SQA-approved full-stack portfolio wor
   const projectContext = read("docs/codex/project-context.md");
   const workflow = read("docs/codex/workflow.md");
   const promptingGuide = read("docs/codex/prompting-guide.md");
+  const context = read("CONTEXT.md");
+  const webDesignSkill = read(".agents/skills/design-engineer-web-ui/SKILL.md");
 
   assert.match(agents, /QA-first hybrid portfolio/i);
   assert.match(agents, /SQA approval authority/i);
@@ -66,4 +71,8 @@ test("repo instruction files establish the SQA-approved full-stack portfolio wor
   assert.match(projectContext, /public\/css\/main\.css/i);
   assert.match(workflow, /test before changing behavior/i);
   assert.match(promptingGuide, /Good Prompt/i);
+  assert.match(context, /CONTEXT-LOAD\.md/i);
+  assert.match(webDesignSkill, /Senior Software Engineer/i);
+  assert.match(webDesignSkill, /UI\/UX/i);
+  assert.match(webDesignSkill, /QA-first/i);
 });

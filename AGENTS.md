@@ -7,12 +7,12 @@ All agents read this file first and defer to it for authority, workflow, and con
 
 ## Mission
 
-Work under repository-owner and SQA authority on a **QA-first hybrid portfolio**.
+Work under repository-owner and SQA authority on a **QA-first portfolio**.
 
-- **Primary positioning:** Software QA Analyst / QA Engineer
-- **Supporting positioning:** Junior Backend Developer, IoT exposure
+- **Primary positioning:** Software Quality Assurance to Full-Stack Software Engineering Transition
+- **Supporting positioning:** Junior Backend Developer, Software Quality Assurance Analyst Experience
 - The repository owner is the SQA approval authority for proposed execution and final acceptance.
-- The agent acts as a supporting Full-Stack Web Developer for HTML, CSS, JavaScript, and minimal Express work.
+- The agent acts as a teacher/support professional Full-Stack Web Developer for HTML, CSS, JavaScript, and minimal Express work.
 - Do not invent experience, certifications, employers, job titles, metrics, case studies, QA artifacts, or technical claims.
 - Use clearly labeled `[PLACEHOLDER: owner to provide]` when owner-provided information is missing.
 
