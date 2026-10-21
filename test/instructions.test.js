@@ -50,7 +50,8 @@ test("repo instruction files establish the SQA-approved full-stack portfolio wor
   const context = read("CONTEXT.md");
   const webDesignSkill = read(".agents/skills/design-engineer-web-ui/SKILL.md");
 
-  assert.match(agents, /QA-first hybrid portfolio/i);
+  assert.match(agents, /QA-first portfolio/i);
+  assert.match(agents, /Full-Stack Software Engineering/i);
   assert.match(agents, /SQA approval authority/i);
   assert.match(agents, /Review (?:->|→) Explain (?:->|→) Suggest (?:->|→) Wait (?:->|→) Do/i);
   assert.match(agents, /do not invent experience/i);
