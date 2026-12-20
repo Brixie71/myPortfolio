@@ -1,3 +1,4 @@
+import { initMotion } from "./motion.js";
 import { initNavigation } from "./navigation.js";
 import { initSections } from "./sections.js";
 import { initTheme } from "./theme.js";
@@ -10,4 +11,5 @@ if (window.portfolioRevealFallback) {
 
 initNavigation();
 initSections();
+initMotion();
 initTheme();

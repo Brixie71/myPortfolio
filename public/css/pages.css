@@ -7,21 +7,120 @@
   min-width: 0;
 }
 
+.hero-band {
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(3.5rem, 9vw, 6.5rem) 0 clamp(3.25rem, 8vw, 5.5rem);
+}
+
+.hero-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: perspective(620px) rotateX(64deg) translateY(18%) scale(1.7);
+  transform-origin: center bottom;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: clamp(2.4rem, 5vw, 4rem) clamp(2.4rem, 5vw, 4rem);
+  mask-image: linear-gradient(180deg, transparent 4%, #000 45%, transparent 88%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 4%, #000 45%, transparent 88%);
+  opacity: 0.85;
+  animation: hero-floor-drift 16s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes hero-floor-drift {
+  to {
+    background-position: 0 96px, 0 0;
+  }
+}
+
+.hero-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    640px circle at calc(50% + var(--scene-pointer-x, 0) * 26%) calc(42% + var(--scene-pointer-y, 0) * 18%),
+    var(--glow-accent),
+    transparent 68%
+  );
+  opacity: 0.75;
+  pointer-events: none;
+}
+
 .hero-grid {
+  position: relative;
+  z-index: 1;
   grid-template-columns: minmax(0, 1.1fr) minmax(17rem, 0.9fr);
   align-items: center;
 }
 
+.hero-name {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0;
+  overflow: hidden;
+  margin: 0;
+  color: transparent;
+  background: linear-gradient(180deg, var(--accent) 0%, transparent 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-size: clamp(4.8rem, 13vw, 11.5rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  opacity: 0.2;
+  pointer-events: none;
+  user-select: none;
+  transform:
+    translate3d(
+      calc(var(--scene-pointer-x, 0) * -18px),
+      calc(var(--scene-progress, 0) * -64px + var(--scene-pointer-y, 0) * -10px),
+      0
+    )
+    scale(calc(1 + var(--scene-progress, 0) * 0.04));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.hero-name span {
+  display: block;
+}
+
+.hero-copy,
+.hero-visual {
+  position: relative;
+  z-index: 1;
+}
+
 .hero-copy h1 {
   margin: 0;
-  font-size: clamp(2.45rem, 7vw, 4.8rem);
-  line-height: 1;
+  font-size: clamp(2.6rem, 7vw, 5.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
   text-wrap: balance;
+  background: var(--heading-gradient);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: heading-sheen 11s ease-in-out infinite alternate;
 }
 
 .hero-role {
   margin: 1.2rem 0 0;
-  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  font-size: clamp(1.05rem, 2vw, 1.22rem);
+  font-weight: 600;
   color: var(--text);
   max-width: 32rem;
 }
@@ -35,8 +134,7 @@
 .hero-role,
 .hero-support,
 .summary-copy p {
-  text-align: justify;
-  text-align-last: left;
+  text-align: left;
 }
 
 .hero-actions {
@@ -49,17 +147,22 @@
 .hero-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
+  gap: 0.65rem;
+  margin-top: 1.3rem;
 }
 
 .hero-facts span {
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border);
   border-radius: 999px;
   background: var(--chip-bg);
-  padding: 0.45rem 0.8rem;
+  padding: 0.45rem 0.82rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .hero-visual {
@@ -67,6 +170,59 @@
   align-items: flex-start;
   justify-content: center;
   align-self: stretch;
+  perspective: 1200px;
+}
+
+.hero-visual::before {
+  content: "";
+  position: absolute;
+  inset: 12% 6%;
+  z-index: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    var(--aurora-1),
+    var(--aurora-2),
+    var(--aurora-3),
+    transparent
+  );
+  filter: blur(46px);
+  opacity: 0.72;
+  animation: halo-spin 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes halo-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.hero-portrait-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: clamp(0.45rem, 1.1vw, 0.65rem);
+  border: 1px solid var(--glass-border);
+  border-radius: clamp(1.4rem, 3vw, 2rem);
+  background: linear-gradient(155deg, var(--glass-highlight), transparent 45%), var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--shadow), 0 0 64px -24px var(--glow-accent);
+  transform:
+    perspective(1100px)
+    translate3d(
+      calc(var(--scene-pointer-x, 0) * 12px),
+      calc(var(--scene-progress, 0) * -32px + var(--scene-pointer-y, 0) * 8px),
+      0
+    )
+    rotateX(calc(var(--scene-progress, 0) * -7deg))
+    rotateY(calc(var(--scene-pointer-x, 0) * 5deg));
+  transform-origin: center 60%;
+  will-change: transform;
 }
 
 .portrait-hero {
@@ -75,6 +231,17 @@
   max-height: min(78vh, 46rem);
   aspect-ratio: auto;
   object-fit: contain;
+  border-radius: clamp(1rem, 2.4vw, 1.5rem);
+}
+
+.aurora-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 .summary-layout {
@@ -86,6 +253,7 @@
 .summary-copy {
   display: grid;
   gap: 1rem;
+  align-content: start;
   color: var(--muted);
   font-size: 1.02rem;
 }
@@ -112,6 +280,7 @@
 
 .education-eyebrow {
   margin-bottom: 0;
+  justify-self: start;
 }
 
 .education-title {
@@ -120,6 +289,14 @@
   max-width: 100%;
   font-size: clamp(2rem, 5vw, 3.35rem);
   line-height: 1.1;
+  letter-spacing: -0.03em;
+  background: var(--heading-gradient);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: heading-sheen 11s ease-in-out infinite alternate;
 }
 
 .education-card-track {
@@ -139,6 +316,48 @@
   min-width: 0;
   grid-column: var(--education-grid-column, auto);
   grid-row: var(--education-grid-row, auto);
+}
+
+.education-card-track:has(.education-card:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.education-card-track:has(.education-card:only-child) .education-card {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.experience-grid > [data-reveal]:nth-child(2),
+.skill-groups > [data-reveal]:nth-child(2),
+.project-grid > [data-reveal]:nth-child(2),
+.education-card-track > [data-reveal]:nth-child(2),
+.contact-grid > [data-reveal]:nth-child(2) {
+  --reveal-delay: 60ms;
+}
+
+.experience-grid > [data-reveal]:nth-child(3),
+.skill-groups > [data-reveal]:nth-child(3),
+.project-grid > [data-reveal]:nth-child(3),
+.education-card-track > [data-reveal]:nth-child(3),
+.contact-grid > [data-reveal]:nth-child(3) {
+  --reveal-delay: 120ms;
+}
+
+.experience-grid > [data-reveal]:nth-child(4),
+.skill-groups > [data-reveal]:nth-child(4),
+.project-grid > [data-reveal]:nth-child(4),
+.education-card-track > [data-reveal]:nth-child(4),
+.contact-grid > [data-reveal]:nth-child(4) {
+  --reveal-delay: 180ms;
+}
+
+.contact-grid > [data-reveal]:nth-child(5),
+.project-grid > [data-reveal]:nth-child(5) {
+  --reveal-delay: 240ms;
+}
+
+.project-grid > [data-reveal]:nth-child(6) {
+  --reveal-delay: 300ms;
 }
 
 .contribution-layout {
@@ -204,6 +423,24 @@
     width: 100%;
     max-width: 28rem;
   }
+
+  .hero-name {
+    bottom: auto;
+    height: min(100%, 22rem);
+    font-size: clamp(3rem, 18vw, 8rem);
+  }
+
+  .hero-portrait-stage {
+    transform:
+      perspective(1000px)
+      translate3d(
+        calc(var(--scene-pointer-x, 0) * 6px),
+        calc(var(--scene-progress, 0) * -18px),
+        0
+      )
+      rotateX(calc(var(--scene-progress, 0) * -4deg))
+      rotateY(calc(var(--scene-pointer-x, 0) * 3deg));
+  }
 }
 
 @media (max-width: 1024px) {
@@ -261,7 +498,7 @@
 
   .hero-facts span {
     width: 100%;
-    border-radius: 8px;
+    border-radius: 0.9rem;
   }
 
   .portrait-hero {
@@ -275,5 +512,13 @@
   .contribution-viewport {
     margin-inline: -0.25rem;
     padding-inline: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-name,
+  .hero-portrait-stage {
+    transform: none;
+    transition: none;
   }
 }

@@ -2,6 +2,7 @@ node_modules/
 
 .env
 .env.*
+!.env_sample.txt
 
 *.log
 npm-debug.log*
@@ -15,11 +16,25 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-AGENT.md 
+# Local workflow, tooling, and generated files (kept out of the GitHub repository)
+.agents/
+agents/
+docs/
+evals/
+governance/
+graphify-out/
+orchestration/
+prompts/
+test/
+tests/
+
+AGENT.md
 AGENTS.md
 CODEX.md
+CONTEXT.md
 CONTEXT-LOAD.md
 FLOATING-CARD.md
 Github-Readme.md
 SKILLS.md
+THEME-SYNC.md
 Timeline.md

@@ -1,32 +1,73 @@
 Jhon Brix Brion
-Software Quality Assurance Analyst | Junior Backend Developer
+Full-Stack Web Developer | Manual Software Tester
 Central Luzon, Philippines
 
 Contact
 - Email: jbb7102.work@gmail.com
 - GitHub: https://github.com/Brixie71
-- Facebook: https://facebook.com/jbb.7102
 - LinkedIn: https://www.linkedin.com/in/jhon-brix-brion-573126290/
+- Facebook: https://facebook.com/jbb.7102
 
-Professional Summary
-Quality-first software professional with interest in software QA, technical documentation, instructional materials, requirement review, and backend-aware testing. Computer Science graduate with supporting exposure to PHP, Laravel, Python, Java, APIs, React, Vue, PostgreSQL, MySQL, and Arduino-linked automation.
+Profile
+Full-stack web developer and manual software tester with a Computer Science
+degree and application development experience. Builds web applications with
+Laravel (PHP) on the backend and ReactJS on the frontend, with a foundation
+in HTML, CSS, JavaScript, and Node.js. Wrote test cases and test case results,
+maintained system manuals, and worked directly with clients from the National
+Housing Authority (NHA) and the House of Representatives Legislative
+Information Resource Management Department (LIRMD).
 
-Strengths
-- Test case writing
-- Requirement review
-- Bug reporting
-- Monitoring support
-- Technical documentation
-- Backend and API familiarity
-- Production-readiness mindset
+Experience
+Software Quality Assurance Analyst | Aug 2025 - Oct 2026
+Information Technology Business Solutions Corporation (ITBS Corp.)
+- Wrote test cases and test case results, and maintained system manuals.
+- Served as a client-facing contact for the National Housing Authority (NHA)
+  and the House of Representatives Legislative Information Resource Management
+  Department (LIRMD).
+- Collaborated with clients and developers to make sure deliverables were met.
 
-Technical Exposure
-- Frontend: React, Vue, JavaScript, HTML, CSS, Tailwind
-- Backend: PHP, Laravel, Python, Java, API endpoints
-- Databases and Systems: PostgreSQL, MySQL, Linux, Docker exposure
-- Hardware and IoT: Arduino, Raspberry Pi exposure, automation context
+Junior Application Developer | Feb 2025 - Jul 2025
+ITBS Corp.
+- Built and supported application features with Quasar Framework, Vue,
+  PHPMaker, and PHP.
+- Worked with Docker, PostgreSQL, REST APIs, and Git.
+
+Self-directed development | Ongoing
+- Built this portfolio with vanilla HTML, CSS, and JavaScript on Express,
+  covered by automated tests.
+- Builds full-stack projects with Laravel and React, including TestOps, a
+  Laravel-based test management platform.
+
+Skills
+- QA and documentation: Test case design, Test case results, Manual execution,
+  Requirement review, Defect reporting, Regression checks, System manuals,
+  Client coordination, Technical writing
+- Languages: PHP, JavaScript, HTML, CSS, Python, Java
+- Frameworks and runtime: Laravel, ReactJS, Node.js, Vue, Quasar Framework,
+  Tailwind CSS, FastAPI
+- Data and caching: PostgreSQL, MySQL, Redis
+- Containers and tooling: Docker, Podman, PHPMaker, REST APIs, Git, GitHub,
+  Linux
+
+Projects
+- TestOps: Laravel-based testing management platform covering projects, test
+  suites, test cases, executions, results, and defects, with role-based access
+  control. https://github.com/Brixie71/TestOps
+- RBAC-UAC: Role-based access control and user access management, built with
+  PHP. https://github.com/Brixie71/RBAC-UAC
+- PFIMS: Personal Financial Management System built with Laravel (Blade).
+  https://github.com/Brixie71/Personal-Financial-Management-System-PFIMS-
+- AI-Calendar: AI-assisted calendar for tracking business objectives, tasks,
+  and deadlines. https://github.com/Brixie71/AI-Calendar
+- myPortfolio: Personal portfolio site built with JavaScript.
+  https://github.com/Brixie71/myPortfolio
+- PRMSRemastered: Police Record Management System, remastered in Java.
+  https://github.com/Brixie71/PRMSRemastered
+Full list: https://github.com/Brixie71?tab=repositories
 
 Education
-- Bachelor of Science in Computer Science
-  Tarlac State University, College of Computer Studies
-  Batch 2024
+Bachelor of Science in Computer Science | 2024
+Tarlac State University, College of Computer Studies
+Coursework covered Java, PHP, Python, HTML, CSS, and JavaScript. Academic work
+included Java desktop development, software problem-solving, and a Python-based
+thesis on object detection.

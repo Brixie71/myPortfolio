@@ -1,12 +1,11 @@
-# Jhon Brix Brion — QA-First Portfolio
+# Jhon Brix Brion — Full-Stack Web Developer & Manual Software Tester Portfolio
 
-Personal portfolio for **Jhon Brix G. Brion**, a Software Quality Assurance Analyst with
-backend development experience. The site leads with QA evidence — test case design,
-requirements and workflow validation, API testing, database verification, defect
-documentation, and regression testing — and uses development background as supporting context.
+Personal portfolio for **Jhon Brix G. Brion**, a Full-Stack Web Developer and Manual Software
+Tester. The site pairs full-stack build work (Laravel, ReactJS, Node.js, PHP, PostgreSQL, MySQL,
+Redis, Docker, and Podman) with manual QA practice — test case design, requirement review,
+defect reporting, regression checks, and system documentation.
 
-- **Primary positioning:** Software Quality Assurance to Full-Stack Software Engineering transition
-- **Supporting positioning:** Junior Backend Developer, IoT exposure
+- **Primary positioning:** Full-Stack Web Developer · Manual Software Tester
 - **Location:** Central Luzon, Philippines
 
 ---
@@ -41,9 +40,12 @@ read only on the server and is never sent to the browser or written to logs.
 npm test
 ```
 
-38 tests cover server behavior, contribution loading states, content provenance, portable
-relative paths, heading hierarchy, theme focus handling, responsive layout contracts, and the
-repository instruction files.
+59 tests cover server behavior, contribution loading states, content provenance, portable
+relative paths, heading hierarchy, theme focus handling, responsive layout contracts, the
+repository instruction files, content guards against health disclosures, placeholder copy,
+encoding mojibake, and punctuation errors, the Full-Stack / Manual Tester positioning, local
+technology logo assets, selected GitHub projects, and Aurora Glass design, motion, particle,
+theme-ripple, hero-scene, reveal, card-interaction, and reduced-motion contracts.
 
 An optional browser regression test drives a headless Chromium/Edge instance over CDP:
 
@@ -58,38 +60,20 @@ Set `BROWSER_PATH` if Edge or Chrome is not at the default Windows location.
 | Path | Contents |
 |---|---|
 | `public/` | Everything the browser loads |
-| `public/index.html` | Homepage: hero, summary, experience, skills, tech exposure, projects, GitHub activity, education, contact |
+| `public/index.html` | Homepage: hero, profile, experience, skills, projects, GitHub activity, education, contact |
 | `public/resume.html` | Web resume |
 | `public/projects/` | Project detail pages plus the QA case-study hub and template |
-| `public/css/main.css` | Design tokens, reset, layout scaffolding, breakpoints |
-| `public/css/components.css` | Reusable components: cards, buttons, nav, contribution grid, floating theme panel |
-| `public/css/pages.css` | Page-specific overrides |
-| `public/js/` | ES modules for navigation, section reveals, theme, and contribution rendering |
+| `public/css/main.css` | Aurora Glass / Frost Glass tokens, aurora backdrop, glass header, scroll progress, reveal system, theme panel, breakpoints |
+| `public/assets/logos/` | Self-hosted SVG technology logos for the marquee and skill tiles |
+| `public/css/components.css` | Glass cards, shimmer buttons, skill chips and logo tiles, animated project covers, marquee, theme ripple, contribution grid, education connectors |
+| `public/css/pages.css` | Page-specific layouts and hero motion layers: grid floor, spotlight, portrait halo, particle canvas |
+| `public/js/` | ES modules for navigation, section reveals, theme and ripple, motion, particle constellation, and contribution rendering |
 | `server.js` | Express app, static serving, contributions route |
 | `lib/github-contributions.js` | Server-only GraphQL client, response normalization, cache |
-| `test/` | Automated tests |
-| `tests/` | Manual smoke checklist and the optional CDP browser test |
-| `docs/` | Architecture, feature specs, research notes |
-| `agents/`, `orchestration/`, `governance/`, `prompts/`, `evals/` | Agent workflow structure |
-
-## Documentation
-
-The repo keeps its operating rules next to the code:
-
-| File | Purpose |
-|---|---|
-| `AGENTS.md` | Primary behavior file: authority, workflow, content and engineering rules |
-| `CODEX.md` | Operating guide: project map, file responsibilities, CSS/JS/HTML rules |
-| `CONTEXT-LOAD.md` | Routes a task to the smallest relevant context set |
-| `orchestration/state.md` | Latest verified project state and commands |
-| `FLOATING-CARD.md` | Reuse guide for the floating theme panel |
-| `THEME-SYNC.md` | Reuse guide for synchronized theme switching |
-| `Timeline.md` | Reuse guide for the serpentine timeline |
-| `docs/references/github-contributions-spec.md` | Approved spec for the live contribution viewer |
 
 ## Content Rules
 
-Every public claim is limited to owner-confirmed facts. `Github-Readme.md` is reference material,
-not automatic canonical copy — employment history, metrics, certifications, case studies, and QA
-artifacts are published only after owner confirmation. Missing verified content is marked
-`[PLACEHOLDER: owner to provide]`, and future-facing items are labeled as planned or coming soon.
+Every public claim is limited to owner-confirmed facts. Employment history, metrics, certifications,
+case studies, and QA artifacts are published only after owner confirmation. Missing verified content
+is marked `[PLACEHOLDER: owner to provide]`, and future-facing items are labeled as planned or coming
+soon.

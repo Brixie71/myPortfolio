@@ -146,11 +146,12 @@ export function initTheme() {
     setPanelOpen(panel, !isOpen);
   });
 
-  modeButton.addEventListener("click", () => {
+  modeButton.addEventListener("click", (event) => {
     const nextTheme = getActiveTheme() === "dark" ? "light" : "dark";
     applyTheme(nextTheme);
     persistTheme(nextTheme);
     updateThemeUi(panel);
+    startRipple(event);
   });
 
   document.addEventListener("keydown", (event) => {
@@ -158,4 +159,35 @@ export function initTheme() {
       setPanelOpen(panel, false);
     }
   });
+}
+
+function startRipple(event) {
+  if (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+
+  let ripple = document.querySelector(".theme-ripple");
+
+  if (!ripple) {
+    ripple = document.createElement("div");
+    ripple.className = "theme-ripple";
+    ripple.setAttribute("aria-hidden", "true");
+    document.body.append(ripple);
+  }
+
+  const x = event && typeof event.clientX === "number" && (event.clientX || event.clientY)
+    ? event.clientX
+    : window.innerWidth / 2;
+  const y = event && typeof event.clientY === "number" && (event.clientX || event.clientY)
+    ? event.clientY
+    : window.innerHeight / 2;
+
+  ripple.style.setProperty("--ripple-x", `${x.toFixed(0)}px`);
+  ripple.style.setProperty("--ripple-y", `${y.toFixed(0)}px`);
+  ripple.classList.remove("is-rippling");
+  void ripple.offsetWidth;
+  ripple.classList.add("is-rippling");
 }
