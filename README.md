@@ -44,9 +44,8 @@ npm test
 relative paths, heading hierarchy, theme focus handling, responsive layout contracts, the
 repository instruction files, content guards against health disclosures, placeholder copy,
 encoding mojibake, and punctuation errors, the Full-Stack / Manual Tester positioning, local
-technology logo assets, selected GitHub projects, and the Tactical HUD design (Night Ops /
-Daylight Ops token systems), page-wide 3D pointer
-tracking, sharp reveal motion, particle, hero-scene, card-interaction, and
+technology logo assets, selected GitHub projects, and Aurora Glass design, page-wide 3D pointer
+tracking, sharp reveal motion, particle, theme-ripple, hero-scene, card-interaction, and
 reduced-motion contracts.
 
 An optional browser regression test drives a headless Chromium/Edge instance over CDP:
@@ -63,13 +62,14 @@ Set `BROWSER_PATH` if Edge or Chrome is not at the default Windows location.
 |---|---|
 | `public/` | Everything the browser loads |
 | `public/index.html` | Homepage: hero, profile, experience, skills, projects, education, contact |
-| `public/assets/files/jhon-brix-brion-resume.pdf` | Resume PDF opened in a new tab from hero/contact links |
-| `public/projects/` | Project detail pages |
-| `public/css/main.css` | Night Ops / Daylight Ops tokens with 8 accent colors (Red default, Blue, Yellow, Teal, Green, Violet, Indigo, Pink), smoke backdrop with dot grid, tactical header, HUD furniture (crosshair, viewport corners), scroll progress, reveal system, theme panel, breakpoints |
+| `public/resume.html` | Centered PDF resume viewer with a static glass frame, download/open/fullscreen actions |
+| `public/assets/files/jhon-brix-brion-resume.pdf` | Resume PDF served by the viewer |
+| `public/projects/` | Project detail pages plus the QA case-study hub and template |
+| `public/css/main.css` | Aurora Glass / Frost Glass tokens, aurora backdrop, glass header, scroll progress, reveal system, theme panel, breakpoints |
 | `public/assets/logos/` | Self-hosted SVG technology logos for the marquee and skill tiles |
-| `public/css/components.css` | Tactical bracketed cards, clipped mono buttons, skill chips and logo tiles, animated project covers, marquee, education connectors |
-| `public/css/pages.css` | Page-specific layouts and hero motion layers (grid floor, spotlight, portrait halo, particle canvas) |
-| `public/js/` | ES modules for navigation, section reveals, theme and accent controls, motion, tactical HUD (crosshair/keys), and particle constellation |
+| `public/css/components.css` | Glass cards, shimmer buttons, skill chips and logo tiles, animated project covers, marquee, theme ripple, education connectors |
+| `public/css/pages.css` | Page-specific layouts, hero motion layers (grid floor, spotlight, portrait halo, particle canvas), and the static Resume PDF viewer frame |
+| `public/js/` | ES modules for navigation, section reveals, theme and ripple, motion, particle constellation, and the PDF viewer fullscreen control |
 | `server.js` | Express app, static serving, contributions route |
 | `lib/github-contributions.js` | Server-only GraphQL client, response normalization, cache |
 

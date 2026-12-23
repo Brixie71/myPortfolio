@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Case Study Format | Jhon Brix Brion</title>
+    <meta
+      name="description"
+      content="The nine-section format Jhon Brix Brion uses to document QA case studies: scope, coverage, defects, severity, retest, and lessons learned."
+    >
+    <script>
+      (() => {
+        try {
+          const storedTheme = window.localStorage.getItem("portfolio-theme");
+          const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          const theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : systemTheme;
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {
+          const fallbackTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.dataset.theme = fallbackTheme;
+          document.documentElement.style.colorScheme = fallbackTheme;
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/pages.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-shell">
+        <a class="brand" href="../index.html">Jhon Brix Brion</a>
+        <nav class="site-nav">
+          <a href="../index.html#projects">Back to Projects</a>
+          <a href="./qa-case-studies.html">QA Case Studies</a>
+          <a href="../assets/files/qa-case-study-template.md" download>Download Markdown</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="hero-band">
+        <div class="container section-grid">
+          <div class="section-heading" data-reveal>
+            <p class="eyebrow">QA Case Study Format</p>
+            <h1>How I write a QA case study</h1>
+            <p class="hero-support">
+              The nine sections I use for every case study: scope, coverage, defects, and what changed after the fix.
+            </p>
+          </div>
+          <div class="contact-grid">
+            <article class="contact-card" data-reveal>
+              <h2>Purpose</h2>
+              <p>Make QA work readable for recruiters and engineering teams.</p>
+            </article>
+            <article class="contact-card" data-reveal>
+              <h2>Format</h2>
+              <p>Short sections, real artifacts, and clear responsibility boundaries.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-band section-alt">
+        <div class="container experience-grid">
+          <article class="experience-card" data-reveal>
+            <p class="panel-label">1</p>
+            <h2>System Under Test</h2>
+            <p>The product, module, platform, or workflow under test.</p>
+          </article>
+          <article class="experience-card" data-reveal>
+            <p class="panel-label">2</p>
+            <h2>Scope and Objectives</h2>
+            <p>What the QA effort aimed to validate, and what was in or out of scope.</p>
+          </article>
+          <article class="experience-card" data-reveal>
+            <p class="panel-label">3</p>
+            <h2>Environment and Role</h2>
+            <p>The environment, the tools used, and the actual contribution in the QA process.</p>
+          </article>
+          <article class="experience-card" data-reveal>
+            <p class="panel-label">4</p>
+            <h2>Test Strategy</h2>
+            <p>The testing approach: exploratory, functional, regression, API checks, documentation review, or combined coverage.</p>
+          </article>
+          <article class="experience-card" data-reveal>
+            <p class="panel-label">5</p>
+            <h2>Test Cases</h2>
+            <p>The test cases or test areas prepared, and what each was designed to verify.</p>
+          </article>
+          <article class="experience-card" data-reveal>
+            <p class="panel-label">6</p>
+            <h2>Defects Found</h2>
+            <p>The most meaningful issues discovered, including symptoms and affected behavior.</p>
+          </article>
+          <article class="experience-card" data-reveal>
+            <p class="panel-label">7</p>
+            <h2>Severity and Priority</h2>
+            <p>How each issue was assessed, and which defects were addressed first.</p>
+          </article>
+          <article class="experience-card" data-reveal>
+            <p class="panel-label">8</p>
+            <h2>Regression and Retest Notes</h2>
+            <p>What was rechecked after fixes, and how stability was confirmed.</p>
+          </article>
+          <article class="experience-card" data-reveal>
+            <p class="panel-label">9</p>
+            <h2>Lessons Learned</h2>
+            <p>What the work taught about testing, communication, and product quality.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="../js/main.js"></script>
+  </body>
+</html>

@@ -176,6 +176,37 @@
   }
 }
 
+.theme-ripple {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1500;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--ripple-x, 100%) var(--ripple-y, 100%),
+    var(--aurora-1) 0%,
+    var(--aurora-2) 38%,
+    transparent 68%
+  );
+  clip-path: circle(0 at var(--ripple-x, 100%) var(--ripple-y, 100%));
+}
+
+.theme-ripple.is-rippling {
+  animation: theme-ripple 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes theme-ripple {
+  0% {
+    clip-path: circle(0 at var(--ripple-x, 100%) var(--ripple-y, 100%));
+    opacity: 0.95;
+  }
+
+  100% {
+    clip-path: circle(150vmax at var(--ripple-x, 100%) var(--ripple-y, 100%));
+    opacity: 0;
+  }
+}
+
 .portrait {
   width: 100%;
   height: 100%;
@@ -479,7 +510,10 @@
 }
 
 .project-cover-index {
-  color: var(--accent-strong);
+  color: transparent;
+  background: linear-gradient(135deg, var(--accent-strong), var(--support));
+  -webkit-background-clip: text;
+  background-clip: text;
   font-family: var(--font-mono);
   font-size: clamp(2.8rem, 6vw, 4rem);
   font-weight: 700;
@@ -868,130 +902,4 @@
   .experience-card p:last-child {
     text-align: left;
   }
-}
-
-/* ==========================================================================
-   TACTICAL HUD LAYER — components
-   ========================================================================== */
-
-.button {
-  border-radius: 2px;
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.button::before {
-  border-radius: 0;
-}
-
-.button-primary {
-  background: var(--accent);
-  color: var(--button-primary-text);
-  box-shadow: 6px 6px 0 -1px var(--support);
-}
-
-.button-primary:hover {
-  background: var(--accent-strong);
-  filter: none;
-}
-
-.button-secondary {
-  border-radius: 2px;
-  background: var(--surface-elevated);
-}
-
-.text-link {
-  font-family: var(--font-mono);
-  font-size: 0.86em;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.marquee {
-  border-block: 2px solid var(--line);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 46px, var(--grid-line) 46px 47px),
-    var(--surface-strong);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.marquee-group span {
-  border-radius: 2px;
-  background: #ececea;
-  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.25);
-}
-
-.tag-list li {
-  border-radius: 2px;
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.logo-list li {
-  border-radius: 2px;
-  background: #ececea;
-  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.25);
-}
-
-.skill-group,
-.project-card,
-.experience-card,
-.timeline-card,
-.contact-card,
-.summary-panel {
-  border-radius: 3px;
-  background:
-    linear-gradient(var(--accent), var(--accent)) 0 0 / 20px 2px,
-    linear-gradient(var(--accent), var(--accent)) 0 0 / 2px 20px,
-    linear-gradient(var(--accent), var(--accent)) 100% 0 / 20px 2px,
-    linear-gradient(var(--accent), var(--accent)) 100% 0 / 2px 20px,
-    linear-gradient(var(--accent), var(--accent)) 0 100% / 20px 2px,
-    linear-gradient(var(--accent), var(--accent)) 0 100% / 2px 20px,
-    linear-gradient(var(--accent), var(--accent)) 100% 100% / 20px 2px,
-    linear-gradient(var(--accent), var(--accent)) 100% 100% / 2px 20px,
-    radial-gradient(
-      420px circle at var(--spot-x, 50%) var(--spot-y, 0%),
-      var(--card-spot),
-      transparent 62%
-    ),
-    var(--surface-elevated);
-  background-repeat: no-repeat;
-  box-shadow: var(--shadow);
-}
-
-.skill-group h3,
-.project-card h3,
-.experience-card h3,
-.timeline-card h3,
-.contact-card h3 {
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-.project-cover {
-  background:
-    radial-gradient(circle at center, var(--grid-line) 1px, transparent 1.4px),
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
-    var(--surface-strong);
-  background-size: 22px 22px, 44px 44px, 44px 44px, auto;
-}
-
-.project-type,
-.timeline-year,
-.panel-label,
-.project-stack {
-  letter-spacing: 0.2em;
-}
-
-.focus-list li::before {
-  border-radius: 0;
-  background: var(--accent);
-  box-shadow: none;
 }

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume | Jhon Brix Brion</title>
+    <meta
+      name="description"
+      content="PDF resume of Jhon Brix Brion, a Full-Stack Web Developer and Manual Software Tester in Central Luzon, Philippines."
+    >
+    <script>
+      (() => {
+        try {
+          const storedTheme = window.localStorage.getItem("portfolio-theme");
+          const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          const theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : systemTheme;
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {
+          const fallbackTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.dataset.theme = fallbackTheme;
+          document.documentElement.style.colorScheme = fallbackTheme;
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="./css/main.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <link rel="stylesheet" href="./css/pages.css">
+  </head>
+  <body class="viewer-page">
+    <div class="viewer-backdrop" aria-hidden="true">
+      <span class="viewer-orb viewer-orb--one"></span>
+      <span class="viewer-orb viewer-orb--two"></span>
+      <span class="viewer-orb viewer-orb--three"></span>
+      <span class="viewer-grid"></span>
+    </div>
+
+    <header class="viewer-bar">
+      <a class="brand" href="./index.html">Jhon Brix Brion</a>
+      <nav class="viewer-bar-nav" aria-label="Resume shortcuts">
+        <a class="viewer-chip" href="./index.html">Portfolio</a>
+        <a class="viewer-chip" href="./assets/files/jhon-brix-brion-resume.pdf" download>Download PDF</a>
+      </nav>
+    </header>
+
+    <main class="viewer-main">
+      <section class="viewer-stage" aria-labelledby="resume-title">
+        <header class="viewer-intro" data-reveal>
+          <p class="eyebrow">Resume · PDF</p>
+          <h1 id="resume-title">Jhon Brix Brion</h1>
+          <p class="viewer-role">Full-Stack Web Developer · Manual Software Tester</p>
+          <ul class="viewer-contact" aria-label="Contact links">
+            <li><a class="text-link" href="mailto:jbb7102.work@gmail.com">Email</a></li>
+            <li>
+              <a
+                class="text-link"
+                href="https://www.linkedin.com/in/jhon-brix-brion-573126290/"
+                target="_blank"
+                rel="noreferrer"
+              >LinkedIn</a>
+            </li>
+            <li>
+              <a
+                class="text-link"
+                href="https://github.com/Brixie71"
+                target="_blank"
+                rel="noreferrer"
+              >GitHub</a>
+            </li>
+          </ul>
+        </header>
+
+        <div class="pdf-rig" data-pdf-rig>
+          <div class="pdf-glow" aria-hidden="true"></div>
+          <div class="pdf-halo" aria-hidden="true"></div>
+
+          <div class="pdf-frame" data-pdf-frame>
+            <span class="pdf-corner pdf-corner--tl" aria-hidden="true"></span>
+            <span class="pdf-corner pdf-corner--tr" aria-hidden="true"></span>
+            <span class="pdf-corner pdf-corner--bl" aria-hidden="true"></span>
+            <span class="pdf-corner pdf-corner--br" aria-hidden="true"></span>
+
+            <div class="pdf-surface">
+              <div class="pdf-skeleton" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <object
+                class="pdf-object"
+                data="./assets/files/jhon-brix-brion-resume.pdf#view=FitH&amp;navpanes=0"
+                type="application/pdf"
+                title="Resume of Jhon Brix Brion (PDF)"
+                data-pdf-object
+              >
+                <div class="pdf-fallback">
+                  <p>Your browser cannot display this PDF inline.</p>
+                  <p>
+                    <a
+                      class="button button-primary"
+                      href="./assets/files/jhon-brix-brion-resume.pdf"
+                      target="_blank"
+                      rel="noreferrer"
+                    >Open the PDF</a>
+                  </p>
+                  <p>
+                    <a
+                      class="text-link"
+                      href="./assets/files/jhon-brix-brion-resume.pdf"
+                      download
+                    >Download the PDF</a>
+                  </p>
+                </div>
+              </object>
+            </div>
+
+            <span class="pdf-badge pdf-badge--top" aria-hidden="true">PDF</span>
+            <span class="pdf-badge pdf-badge--bottom" aria-hidden="true">1 page</span>
+          </div>
+        </div>
+
+        <div class="viewer-actions" data-reveal>
+          <a
+            class="button button-primary"
+            href="./assets/files/jhon-brix-brion-resume.pdf"
+            download
+          >Download PDF</a>
+          <a
+            class="button button-secondary"
+            href="./assets/files/jhon-brix-brion-resume.pdf"
+            target="_blank"
+            rel="noreferrer"
+          >Open in new tab</a>
+          <button class="button button-secondary" type="button" data-pdf-fullscreen hidden>
+            Expand view
+          </button>
+          <a class="button button-secondary" href="./index.html">Back to portfolio</a>
+        </div>
+
+        <p class="viewer-note" data-reveal>
+          Rendered by your browser's built-in PDF viewer. Prefer plain text?
+          <a
+            class="text-link"
+            href="./assets/files/jhon-brix-brion-resume.txt"
+            download
+          >Download the text version</a>.
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
