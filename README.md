@@ -26,13 +26,13 @@ npm start
 
 Then open <http://127.0.0.1:3000/>.
 
-`npm start` loads an optional root `.env` file. Live GitHub activity needs a token:
+`npm start` loads an optional root `.env` file. The GitHub contributions proxy route needs a token:
 
 1. Copy `.env_sample.txt` to `.env`.
 2. Set `GITHUB_TOKEN` to a least-privileged token that can read `Brixie71`'s public contributions.
 
-Without a token the route returns a safe `503` and the page shows its error state. The token is
-read only on the server and is never sent to the browser or written to logs.
+Without a token the route returns a safe `503`. The token is read only on the server and is never
+sent to the browser or written to logs.
 
 ## Test
 
@@ -44,8 +44,9 @@ npm test
 relative paths, heading hierarchy, theme focus handling, responsive layout contracts, the
 repository instruction files, content guards against health disclosures, placeholder copy,
 encoding mojibake, and punctuation errors, the Full-Stack / Manual Tester positioning, local
-technology logo assets, selected GitHub projects, and Aurora Glass design, motion, particle,
-theme-ripple, hero-scene, reveal, card-interaction, and reduced-motion contracts.
+technology logo assets, selected GitHub projects, and Aurora Glass design, page-wide 3D pointer
+tracking, sharp reveal motion, particle, theme-ripple, hero-scene, card-interaction, and
+reduced-motion contracts.
 
 An optional browser regression test drives a headless Chromium/Edge instance over CDP:
 
@@ -60,14 +61,15 @@ Set `BROWSER_PATH` if Edge or Chrome is not at the default Windows location.
 | Path | Contents |
 |---|---|
 | `public/` | Everything the browser loads |
-| `public/index.html` | Homepage: hero, profile, experience, skills, projects, GitHub activity, education, contact |
-| `public/resume.html` | Web resume |
+| `public/index.html` | Homepage: hero, profile, experience, skills, projects, education, contact |
+| `public/resume.html` | Centered PDF resume viewer with a static glass frame, download/open/fullscreen actions |
+| `public/assets/files/jhon-brix-brion-resume.pdf` | Resume PDF served by the viewer |
 | `public/projects/` | Project detail pages plus the QA case-study hub and template |
 | `public/css/main.css` | Aurora Glass / Frost Glass tokens, aurora backdrop, glass header, scroll progress, reveal system, theme panel, breakpoints |
 | `public/assets/logos/` | Self-hosted SVG technology logos for the marquee and skill tiles |
-| `public/css/components.css` | Glass cards, shimmer buttons, skill chips and logo tiles, animated project covers, marquee, theme ripple, contribution grid, education connectors |
-| `public/css/pages.css` | Page-specific layouts and hero motion layers: grid floor, spotlight, portrait halo, particle canvas |
-| `public/js/` | ES modules for navigation, section reveals, theme and ripple, motion, particle constellation, and contribution rendering |
+| `public/css/components.css` | Glass cards, shimmer buttons, skill chips and logo tiles, animated project covers, marquee, theme ripple, education connectors |
+| `public/css/pages.css` | Page-specific layouts, hero motion layers (grid floor, spotlight, portrait halo, particle canvas), and the static Resume PDF viewer frame |
+| `public/js/` | ES modules for navigation, section reveals, theme and ripple, motion, particle constellation, and the PDF viewer fullscreen control |
 | `server.js` | Express app, static serving, contributions route |
 | `lib/github-contributions.js` | Server-only GraphQL client, response normalization, cache |
 

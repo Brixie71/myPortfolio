@@ -119,39 +119,48 @@ function initHeroScene() {
   let pointerX = 0;
   let pointerY = 0;
 
+  const queuePointer = () => {
+    if (!queuedPointer) {
+      queuedPointer = window.requestAnimationFrame(writePointer);
+    }
+  };
+
   const writePointer = () => {
     queuedPointer = null;
     scene.style.setProperty("--scene-pointer-x", pointerX.toFixed(3));
     scene.style.setProperty("--scene-pointer-y", pointerY.toFixed(3));
   };
 
-  scene.addEventListener("pointermove", (event) => {
-    if (event.pointerType && event.pointerType !== "mouse") {
-      return;
-    }
-
-    const rect = scene.getBoundingClientRect();
-
-    if (rect.width === 0 || rect.height === 0) {
-      return;
-    }
-
-    pointerX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-    pointerY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-
-    if (!queuedPointer) {
-      queuedPointer = window.requestAnimationFrame(writePointer);
-    }
-  });
-
-  scene.addEventListener("pointerleave", () => {
+  const resetPointer = () => {
     pointerX = 0;
     pointerY = 0;
+    queuePointer();
+  };
 
-    if (!queuedPointer) {
-      queuedPointer = window.requestAnimationFrame(writePointer);
-    }
-  });
+  // Track the pointer against the whole viewport so the portrait keeps its 3D
+  // parallax while the cursor moves anywhere on the page, not only in the hero.
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType && event.pointerType !== "mouse") {
+        return;
+      }
+
+      const width = Math.max(window.innerWidth, 1);
+      const height = Math.max(window.innerHeight, 1);
+
+      pointerX = Math.min(1, Math.max(-1, (event.clientX / width - 0.5) * 2));
+      pointerY = Math.min(1, Math.max(-1, (event.clientY / height - 0.5) * 2));
+
+      if (!queuedPointer) {
+        queuedPointer = window.requestAnimationFrame(writePointer);
+      }
+    },
+    { passive: true },
+  );
+
+  window.addEventListener("blur", resetPointer);
+  document.documentElement.addEventListener("pointerleave", resetPointer);
 }
 
 function initCardMotion() {

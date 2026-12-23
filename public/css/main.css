@@ -513,17 +513,14 @@ h3 {
 .js [data-reveal] {
   opacity: 0;
   transform: perspective(1000px) translate3d(0, 26px, -36px) rotateX(8deg) scale(0.98);
-  filter: blur(8px);
   transition:
     opacity 0.5s ease-out var(--reveal-delay, 0ms),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-    filter 0.5s ease-out var(--reveal-delay, 0ms);
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
 .js [data-reveal].is-visible {
   opacity: 1;
   transform: var(--card-motion-transform, none);
-  filter: blur(0);
 }
 
 main > section {
