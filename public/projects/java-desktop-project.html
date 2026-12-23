@@ -16,10 +16,14 @@
           const theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : systemTheme;
           document.documentElement.dataset.theme = theme;
           document.documentElement.style.colorScheme = theme;
+          const accentIds = ["red", "blue", "yellow", "teal", "green", "violet", "indigo", "pink"];
+          const storedAccent = window.localStorage.getItem("portfolio-accent");
+          document.documentElement.dataset.accent = accentIds.includes(storedAccent) ? storedAccent : "red";
         } catch (error) {
           const fallbackTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           document.documentElement.dataset.theme = fallbackTheme;
           document.documentElement.style.colorScheme = fallbackTheme;
+          document.documentElement.dataset.accent = "red";
         }
       })();
     </script>
@@ -40,7 +44,6 @@
       <section class="hero-band">
         <div class="container section-grid">
           <div class="section-heading" data-reveal>
-            <p class="eyebrow">Project Summary · Java</p>
             <h1>Java Desktop Application</h1>
             <p class="hero-support">
               A desktop application built in Java during college, focused on application logic, interface planning, and workflow design.

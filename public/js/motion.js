@@ -1,4 +1,5 @@
 import { initParticles } from "./particles.js";
+import { initTactical } from "./tactical.js";
 
 const CARD_SELECTOR = [
   ".skill-group",
@@ -22,6 +23,7 @@ export function initMotion() {
   initCardMotion();
   initButtonGlow();
   initParticles();
+  initTactical();
 }
 
 function initScrollUi() {

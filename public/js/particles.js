@@ -30,8 +30,8 @@ export function initParticles() {
   let height = 0;
   let particles = [];
   let colors = {
-    primary: "#5eead4",
-    secondary: "#b8a6ff",
+    primary: "#d4d4d8",
+    secondary: "#ff3b30",
   };
   let frame = 0;
   let heroVisible = true;
@@ -124,9 +124,23 @@ export function initParticles() {
 
       context.globalAlpha = particle.alpha;
       context.fillStyle = particle.tone;
-      context.beginPath();
-      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-      context.fill();
+      context.strokeStyle = particle.tone;
+
+      if (index % 3 === 0) {
+        const tick = particle.radius * 3.2;
+        context.lineWidth = 1;
+
+        context.beginPath();
+        context.moveTo(particle.x - tick, particle.y);
+        context.lineTo(particle.x + tick, particle.y);
+        context.moveTo(particle.x, particle.y - tick);
+        context.lineTo(particle.x, particle.y + tick);
+        context.stroke();
+      } else {
+        context.beginPath();
+        context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+        context.fill();
+      }
     }
 
     context.globalAlpha = 1;
@@ -180,7 +194,7 @@ export function initParticles() {
       });
     }).observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme"],
+      attributeFilter: ["data-theme", "data-accent"],
     });
   }
 
